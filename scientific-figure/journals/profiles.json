@@ -1,0 +1,154 @@
+{
+  "checked": "2026-12-16",
+  "scope": "单张正文科研图。期刊网站会更新，提交前核对官方页面。仅记录正文图件规则，不覆盖图文摘要、整稿、补充材料与数据政策。",
+  "defaults": {
+    "target_pt": 7,
+    "language": "en",
+    "font": "Arial",
+    "flat_dpi": 600
+  },
+  "publishers": {
+    "Elsevier": {
+      "formats": [
+        "pdf",
+        "eps",
+        "png",
+        "jpg",
+        "tif"
+      ],
+      "primary": "pdf",
+      "filename": "Figure_{n}",
+      "archive": false,
+      "width_mm": 190,
+      "stage": "投稿独立图件",
+      "dpi": {
+        "photo": 300,
+        "combination": 500,
+        "line": 1000
+      },
+      "minimum_px": {
+        "single": {
+          "photo": 1063,
+          "line": 3543
+        },
+        "full": {
+          "photo": 2244,
+          "line": 7480
+        }
+      },
+      "embedded": "嵌入字体或转曲。已转曲时人工复核字号。",
+      "notes": [
+        "照片和位图线稿的最低分辨率与像素宽度见期刊指南，500 dpi 为出版社混合图建议。",
+        "普通文字 7 pt、上下标至少 6 pt，栏宽 90/140/190 mm 为出版社通用参考。"
+      ],
+      "review": [
+        "图题和说明放正文图注，检查正文引用顺序和地图边界说明。",
+        "说明图与可复算的真实数据可视化如使用生成式 AI，请在对应图注和全文声明披露。"
+      ],
+      "sources": [
+        "https://www.elsevier.com/about/policies-and-standards/author/artwork-and-media-instructions/artwork-sizing",
+        "https://www.elsevier.com/about/policies-and-standards/author/artwork-and-media-instructions/artwork-types"
+      ]
+    },
+    "Copernicus": {
+      "formats": [
+        "pdf",
+        "eps",
+        "ps",
+        "jpg",
+        "png",
+        "tif"
+      ],
+      "primary": "pdf",
+      "filename": "f{n:02d}",
+      "archive": true,
+      "width_mm": 177,
+      "stage": "录用后单图生产文件",
+      "dpi": {
+        "photo": 300,
+        "combination": 300,
+        "line": 300
+      },
+      "min_width": 80,
+      "preferred_max_mb": {
+        "pdf": 2,
+        "other": 5
+      },
+      "one_family": true,
+      "brackets": true,
+      "coordinate_space": true,
+      "embedded": "矢量图须嵌入字体。",
+      "notes": [
+        "宽度至少 80 mm、300 dpi、PDF ≤ 2 MB、其他单图 ≤ 5 MB 均按建议核对。177 mm 和 7 pt 为本项目目标。",
+        "合并同图多面板，子图标签用 (a)、(b)，坐标方向前留空格，图例放图内。"
+      ],
+      "review": [
+        "初审提交嵌字单栏整稿，当前仅核对录用后单图。全套图在同一 ZIP 根目录，全部生产文件（不含补充材料）建议 ≤ 30 MB。",
+        "复核色觉无障碍、地图署名与授权、地名、隐藏对象、单位间距和图注位置。",
+        "如使用生成式 AI 辅助插图，按政策在方法或致谢披露工具、目的和范围，注册时确认。"
+      ],
+      "sources": [
+        "https://publications.copernicus.org/for_authors/ai_policy.html"
+      ]
+    },
+    "MDPI": {
+      "formats": [
+        "png",
+        "jpg",
+        "tif"
+      ],
+      "primary": "png",
+      "filename": "Figure_{n}",
+      "archive": true,
+      "width_mm": 170,
+      "stage": "投稿扁平化图件",
+      "dpi": {
+        "photo": 600,
+        "combination": 600,
+        "line": 600
+      },
+      "rgb8": true,
+      "map_elements": true,
+      "notes": [
+        "600 dpi 和 RGB 每通道 8 bit 为推荐项。170 mm 和 7 pt 为本项目试排值。",
+        "扁平化后将图片打包成一个 ZIP。地图必须包含比例尺、指北针和坐标。"
+      ],
+      "review": [
+        "在正文首次引用附近插入图片，检查英文、符号、地图要素及全部文件合计 120 MB 限制。",
+        "按作者指南核对生成式 AI 使用披露，涉及生成图件时在方法与致谢说明工具、用途及审阅责任。"
+      ],
+      "sources": []
+    }
+  },
+  "journals": {
+    "JoH": {
+      "name": "Journal of Hydrology",
+      "publisher": "Elsevier",
+      "url": "https://www.sciencedirect.com/journal/journal-of-hydrology/publish/guide-for-authors?via=ihub"
+    },
+    "JoH-RS": {
+      "name": "Journal of Hydrology: Regional Studies",
+      "publisher": "Elsevier",
+      "url": "https://www.sciencedirect.com/journal/journal-of-hydrology-regional-studies/publish/guide-for-authors",
+      "aliases": [
+        "JoH:RS",
+        "JHRS"
+      ]
+    },
+    "ESSD": {
+      "name": "Earth System Science Data",
+      "publisher": "Copernicus",
+      "url": "https://www.earth-system-science-data.net/submission.html"
+    },
+    "RS": {
+      "name": "Remote Sensing",
+      "publisher": "MDPI",
+      "url": "https://www.mdpi.com/journal/remotesensing/instructions"
+    },
+    "HESS": {
+      "name": "Hydrology and Earth System Sciences",
+      "publisher": "Copernicus",
+      "url": "https://www.hydrology-and-earth-system-sciences.net/submission.html"
+    }
+  }
+}

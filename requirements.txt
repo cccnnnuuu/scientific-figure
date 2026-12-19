@@ -1,0 +1,6 @@
+Pillow>=10
+python-pptx>=1.0
+lxml>=4.9
+reportlab>=4.0
+PyMuPDF>=1.24
+numpy>=1.23

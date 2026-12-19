@@ -1,0 +1,4 @@
+interface:
+  display_name: "科研绘图与期刊适配"
+  short_description: "从论文 PDF 自建选型图库，分析构图配色，绘制和复现可编辑科研图，按五刊配置预检"
+  default_prompt: "使用 $scientific-figure 从我的研究资料绘制可编辑科研图，按目标期刊排版并检查最终图件。"

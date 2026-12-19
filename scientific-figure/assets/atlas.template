@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>科研选型图谱</title>
+<style>
+:root{--ink:#152e35;--muted:#566b6d;--green:#006b62;--pale:#e2f2ec;--line:#d7e1df;--orange:#bc592b;--paper:#f5f6f3;--font:"Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;--numeric:Arial,sans-serif}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);margin:0;font:15px/1.55 var(--font);font-variant-numeric:tabular-nums}
+body:has(dialog[open]){overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{background:transparent;border:none;padding:0}
+button:disabled{opacity:.54;cursor:default}
+a{color:var(--green);text-underline-offset:4px}
+:focus-visible{outline:3px solid #0a9287;outline-offset:3px}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+.wrap{width:min(1540px,93vw);margin:auto}
+.upper{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:32px 0 27px}
+.brand,.metrics,.row,.actions,.link,.item-meta,.pick,.pair,.tab,.search,.guide,.code-row,.toprow,.name-line,.addtray,.swatches{display:flex;align-items:center}
+.brand{gap:17px}
+.emblem{width:66px;color:var(--green);flex:none}
+.eyebrow{font:700 11px/1.3 var(--numeric);color:var(--green);letter-spacing:2.6px;margin-bottom:4px}
+h1{font-size:clamp(26px,2.45vw,38px);line-height:1.32;letter-spacing:.045em}
+.metrics{gap:25px}
+.metric{display:flex;align-items:baseline;gap:7px}
+.metric strong{font:normal 33px/1 Georgia,serif;letter-spacing:-.7px}
+.metric small{font-size:13px;color:var(--muted);white-space:nowrap}
+.metric+.metric{border-left:1px solid #c7d4d0;padding-left:24px}
+.tabs{display:flex;gap:clamp(13px,2.2vw,39px);border-block:1px solid #cad7d3;overflow:auto;scrollbar-width:thin}
+.tab{position:relative;padding:15px 0;gap:8px;font-size:15px;font-weight:600;white-space:nowrap;color:#4c6064}
+.tab b{font:bold 13px var(--numeric);color:#657a7d}
+.tab:hover,.tab.active,.tab.active b{color:var(--green)}
+.tab.active:after{content:"";position:absolute;left:0;right:0;bottom:0;background:var(--green);height:3px}
+.filters{display:grid;grid-template-columns:minmax(225px,1.8fr) repeat(3,minmax(100px,1fr)) minmax(105px,.76fr) 52px;gap:11px;margin-top:21px;align-items:center}
+.search,select,.field{background:white;border:1px solid #c9d5d2;border-radius:7px;font-size:14px;padding:9px 12px;min-width:0;width:100%;height:43px}
+.search{gap:9px;color:var(--muted)}
+.search input{padding:0;border:0;background:transparent;outline:0;color:var(--ink);width:100%;min-width:0}
+.search:focus-within{border-color:var(--green);box-shadow:0 0 0 2px #d1eee6}
+.ico{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round}
+.reset{color:var(--green);font-size:14px;text-align:right}
+.reset:hover{text-decoration:underline}
+.guide{justify-content:space-between;gap:12px;font-size:13px;color:var(--muted);padding:16px 0 13px}
+.guide strong{font-size:16px;color:var(--ink)}
+.guide .hint{margin-left:17px}
+.guide select{width:auto;border:0;background:transparent;height:auto;padding:3px;max-width:155px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:19px}
+.card{min-width:0;background:white;border-radius:9px;border:1px solid var(--line);position:relative;display:flex;flex-direction:column;overflow:hidden;transition:box-shadow .15s,border-color .15s}
+.card:hover{border-color:#83aba1;box-shadow:0 5px 17px #1943390b}
+.card.selected,.card:focus-within{border-color:#459687;box-shadow:0 0 0 1px #459687}
+.card>.open{width:100%;text-align:left;padding:0 16px 15px;display:flex;flex:1;flex-direction:column}
+.preview{height:clamp(186px,16.2vw,273px);width:100%;padding:5px 0 12px;display:flex;justify-content:center;align-items:center}
+.preview img,.preview-main img,.cmpimage img{width:100%;height:100%;object-fit:contain}
+.preview-main img{display:block}
+.toprow{justify-content:space-between;padding:12px 16px 8px;gap:13px}
+.item-meta{font-size:13px;min-width:0;gap:9px}
+.code{font:700 13px/1.3 Consolas,monospace;letter-spacing:.45px;color:var(--green)}
+.layout{color:#426864;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:600}
+.pick{padding:4px 9px;border-radius:5px;border:1px solid var(--line);font-size:12px;color:#516565;gap:5px;white-space:nowrap;flex:none}
+.pick .ico{width:14px;height:14px}
+.pick:hover,.pick[aria-pressed=true]{color:var(--green);background:var(--pale);border-color:#a5cfc3}
+.figtitle{display:block;width:100%;font-weight:700;font-size:17px;line-height:1.48;padding:13px 0 6px;border-top:1px solid #e5ebe9}
+.figmeta{display:flex;gap:8px;color:var(--muted);align-items:center;justify-content:space-between;width:100%;font-size:12.5px;margin-top:auto}
+.ellipsis{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.swatches{flex:none;gap:2px}
+.swatches i{width:19px;height:12px;border:1px solid #0d273212}
+.swatches i:first-child{border-radius:3px 0 0 3px}
+.swatches i:last-child{border-radius:0 3px 3px 0}
+.empty{padding:70px 0;text-align:center;line-height:2.4}
+.empty p{color:var(--muted)}
+.pager,.tray,.side-count{display:flex;gap:8px;align-items:center}
+.pager{justify-content:center;padding:30px 0 24px}
+.page,.nav-btn,.pill{min-width:35px;height:35px;display:inline-flex;align-items:center;justify-content:center;padding:0 9px;border-radius:6px;color:var(--muted);border:1px solid var(--line);background:white;font:600 14px var(--numeric)}
+.page[aria-current=page],.primary{background:var(--green);border-color:var(--green);color:white}
+.nav-btn:hover:enabled,.page:hover:not([aria-current]),.pill:hover{color:var(--green);background:var(--pale)}
+footer{margin-top:7px;border-top:1px solid var(--line);padding:19px 0 36px;font-size:13px;color:var(--muted);line-height:1.9}
+body.withtray footer{padding-bottom:139px}
+.tray{position:fixed;left:50%;bottom:15px;transform:translateX(-50%);z-index:5;width:min(960px,94vw);gap:20px;background:#112f33;box-shadow:0 12px 50px #001d213a;color:white;border-radius:12px;padding:12px 17px;justify-content:space-between}
+.tray-title{font-weight:600;font-size:14px;white-space:nowrap}
+.addtray{gap:8px;margin-right:auto}
+.thumb{white-space:nowrap;display:flex;align-items:center;gap:6px;background:#244649;padding:5px 8px 5px 5px;border-radius:6px;color:white}
+.thumb img{height:38px;width:45px;object-fit:contain;background:white;border-radius:3px}
+.thumb .code{color:white;letter-spacing:0}
+.thumb button{color:#c9e0de;display:flex;padding:4px}
+.thumb button:hover{color:white;background:#19423e}
+.button,.link{display:inline-flex;gap:7px;padding:10px 15px;border-radius:6px;align-items:center;justify-content:center;font-size:14px;font-weight:600;line-height:1.4;white-space:nowrap;text-decoration:none}
+.primary:hover{background:#00534c}
+.soft{color:var(--green);background:var(--pale)}
+.soft:hover{background:#cce8e0}
+.accent{color:#143c39;background:#c7efd4}
+.accent:hover{background:#e1ffe9}
+.textbtn{font-size:13px;color:#c6dddc;white-space:nowrap}
+dialog{background:white;color:var(--ink);width:min(1480px,96vw);max-width:none;height:min(1100px,93dvh);max-height:none;border:0;box-shadow:0 16px 100px #001a2533;border-radius:13px;padding:0;overflow:hidden}
+dialog::backdrop{background:#0d272cc2}
+.top{padding:15px 20px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;justify-content:space-between;min-height:66px}
+.top h2{font-size:19px}
+.row,.actions,.name-line{gap:9px;flex-wrap:wrap}
+#viewer{height:calc(100% - 66px);overflow:auto;overscroll-behavior:contain}
+.split{height:100%;display:grid;grid-template-columns:minmax(0,1fr) clamp(348px,29vw,430px)}
+.preview-main{display:flex;align-items:center;justify-content:center;padding:20px;min-height:0}
+.info{padding:25px 23px;background:#f7f8f5;border-left:1px solid var(--line);min-height:0;overflow:auto}
+.info h2{font-size:24px;line-height:1.5;margin:12px 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:3px 9px;background:#e3efeb;color:#235c54;border-radius:4px;font-size:13px}
+.slot{margin-top:20px}
+.slot h3,.prompt h3{font-size:14px;color:var(--green);margin-bottom:7px}
+.side-count{color:var(--muted);font-size:13px;white-space:nowrap}
+.note{font-size:15px;line-height:1.8;color:#203b3e}
+.source,.tip{font-size:13px;color:#4a6063;line-height:1.7;overflow-wrap:anywhere}
+.colors{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.tone{border:1px solid var(--line);border-radius:5px;overflow:hidden;background:white;display:flex;align-items:center;gap:5px;font:12px Consolas,monospace;padding-right:6px;height:31px}
+.tone i{width:26px;height:100%;border-right:1px solid #0001}
+.tone:hover{border-color:var(--green)}
+.tip{color:var(--muted);margin:8px 0 0}
+.actions{padding-top:18px}
+.compare{padding:17px 22px 24px}
+.cmpgrid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:21px}
+.cmpgrid.one{grid-template-columns:1fr 1fr}
+.cmp{min-width:0}
+.cmp h3{font-size:17px;margin:8px 0}
+.cmpimage{width:100%;height:clamp(160px,30vh,450px);display:block;padding:8px;border:1px solid var(--line);border-radius:6px}
+.cmp .row{justify-content:space-between;margin:6px 0}
+.cmp .note{font-size:14px;margin:8px 0}
+.cmp .source{margin:11px 0 9px}
+.cmp .nav-btn{height:29px;min-width:30px}
+.cmp .name-line{margin-top:13px}
+.cmp .name-line select{height:36px;flex:1;padding:5px 8px}
+.prompt{background:#eff5f2;border-radius:8px;padding:18px 20px;margin-top:15px}
+.prompt .row{justify-content:space-between;margin-bottom:10px}
+.prompt h3{font-size:16px;margin:0}
+.prompt .tip{margin-top:5px}
+textarea.field{height:159px;line-height:1.7;resize:vertical;border:1px solid #c4d8d0}
+.toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:10;max-width:94vw;text-align:center;background:#143b3c;color:white;padding:12px 20px;border-radius:7px;box-shadow:0 4px 28px #00141127}
+#dialogMessage{top:auto;bottom:24px}
+@media(min-width:1650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.preview{height:225px}}
+@media(max-width:1100px){.filters{grid-template-columns:repeat(4,minmax(0,1fr))}.filters .search{grid-column:span 3}.reset{text-align:center}.metric+.metric{padding-left:14px}.metrics{gap:15px}.figtitle{font-size:15px}.grid{gap:13px}.card>.open{padding-inline:11px}.toprow{padding-inline:11px}.tip{font-size:12px}.guide .hint{margin-left:9px}.tab{font-size:14px}.emblem{width:55px}}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.upper{padding:22px 0;gap:13px;align-items:flex-start;flex-direction:column}.metric strong{font-size:22px}.metric small{font-size:12px}.metric+.metric{padding-left:14px}.metrics{gap:12px;margin-left:3px}.guide .hint,.thumb img{display:none}.preview{height:220px}.split{height:auto;display:block}.preview-main{height:53dvh;padding:14px}.info{border-left:0;border-top:1px solid var(--line)}.cmpgrid{display:flex;overflow-x:auto;scroll-snap-type:x proximity}.cmp{min-width:min(78vw,345px);scroll-snap-align:start}.tray{gap:8px}.compare{padding:10px}.thumb{gap:3px}.tray-title{display:none}.top h2{font-size:16px}.cmpgrid.one{display:block}}
+@media(max-width:630px){.filters{grid-template-columns:1fr 1fr;gap:8px}.filters .search{grid-column:1/-1}.filters .reset{text-align:left;padding-left:4px}.guide{padding:9px 0 10px}.filters{margin-top:13px}.grid{grid-template-columns:1fr}.preview{height:clamp(210px,59vw,305px)}.tab{padding:10px 0}.figtitle{font-size:17px}.upper{padding:17px 0 14px}.pager{gap:4px}.page{min-width:30px;padding:0 7px}.tray{flex-wrap:wrap;padding:9px 10px;gap:5px;bottom:8px}.tray .button{width:100%;padding:9px 7px}.tray .textbtn{font-size:12px}.thumb .code{font-size:12px}.thumb{padding:5px}.thumb .ico{width:14px;height:14px}.side-count{display:none}.top{padding:11px 13px}.top h2{font-size:15px}.prompt{padding:13px}.guide strong{font-size:14px}.preview-main{height:44dvh}.info{padding:18px 16px}.info h2{font-size:21px}.metrics{flex-wrap:wrap}}
+.tabs{flex-wrap:wrap;column-gap:clamp(13px,1.9vw,31px)}
+.tab[data-k="7"]{order:-1;color:var(--green)}
+.tab[data-k="0"]{order:-2}
+#archbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:16px}
+#archbar button,.sibling{font-size:14px;border:1px solid #becec9;background:white;border-radius:18px;padding:5px 12px}
+#archbar [aria-pressed=true],.sibling:hover{background:var(--green);border-color:var(--green);color:white}
+#domain{width:auto;height:34px;max-width:100%;border:1px solid #becec9;background:white;border-radius:6px;padding:3px 10px;font-size:14px}
+#archbar .stats{margin-left:auto;font-size:13px;color:var(--muted)}
+.siblings{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.sibling{font-size:13px;padding:3px 9px}
+.paperlink{display:inline-block;font-weight:600;margin:5px 12px 3px 0}
+.source{overflow-wrap:anywhere}.figtitle{overflow-wrap:anywhere}
+@media(max-width:900px){.tab{padding:7px 0;font-size:13px;gap:4px}.tabs{gap:1px 15px}.tab b{font-size:11px}#archbar .stats{margin:0}#archbar button{font-size:13px;padding:4px 9px}}
+ 
+.utility{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:15px 0 0}
+.utility .status{font-size:13px;color:var(--muted);flex:1;min-width:230px}
+.utility .button{padding:8px 12px}
+.preview svg,.preview-main svg,.cmpimage svg{width:100%;height:100%;display:block}
+.thumb svg{height:38px;width:45px;background:white;border-radius:3px}
+.legend{font-size:12px;font-weight:500;letter-spacing:.04em;color:#707d7c}
+.legend.matched{color:var(--green)}
+.preview-main,.cmpimage{position:relative;min-width:0}
+.mark{position:absolute;bottom:7px;left:12px;font-size:12px;color:var(--muted);background:#ffffffeb;padding:3px 8px;border-radius:5px}
+.parts-list{display:flex;flex-wrap:wrap;gap:6px}
+.parts-list button,.tool{background:#e7f1f1;font-size:13px;color:#135960;border-radius:5px;padding:5px 8px}
+.parts-list button:hover,.tool:hover{background:#d0e8e6}
+.tool small{display:block;font:12px Consolas,monospace;margin-top:3px;color:#315d60}
+.panelnote{color:var(--muted);font-size:14px;line-height:1.85}
+.gallery{display:grid;grid-template-columns:minmax(0,1fr) 310px;align-items:start;gap:24px;padding:24px}
+.gallery img{width:100%;object-fit:contain;max-height:calc(93dvh - 130px)}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:15px 0 20px}
+.tool{padding:10px 4px;text-align:center}
+.tools .tool:last-child{grid-column:1/-1}
+#target{width:auto;height:38px;max-width:100%;font-size:14px;padding-block:5px}
+#componentActive{color:#7f4620;background:#fbefdf}
+@media(max-width:900px){.gallery{display:block;padding:12px}.thumb svg{display:none}.gallery img{margin-bottom:20px}}
+@media(max-width:630px){.legend{font-size:11px}.utility .status{flex-basis:100%;font-size:12px}.utility{gap:6px}.utility .button{font-size:13px}.tab{padding:8px 0}.upper{gap:9px}.filters{margin-top:9px}.layout{font-size:11px}.guide select{padding-inline:0;max-width:110px}.item-meta{gap:6px}.pick{font-size:12px}}
+#componentFilter{margin-top:14px}
+.attach{max-width:520px;text-align:left;line-height:1.8;color:#395754;padding:12px}
+.attach p{font-size:14px;margin:14px 0}
+.attach h3{font-size:21px;color:var(--ink);margin:12px 0}
+.attach .paperlink{font-size:15px}
+.attach .button{display:inline-block}
+.attach small{display:block;color:var(--muted);font-size:12px;margin-top:10px}
+.footlink{color:var(--green);font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.examples-title{color:var(--ink);font-size:17px;font-weight:700;margin:6px 0 13px}
+.examples-title span{font-size:13px;color:var(--muted);margin-left:10px;font-weight:400}
+#demoGrid{margin-bottom:22px}
+#demoGrid img{max-width:100%;object-fit:contain}
+.annotation .open .preview{height:auto;padding:6px 0 13px;align-items:stretch;flex:1}
+.paper-note{display:flex;flex-direction:column;justify-content:center;width:100%;gap:8px;padding:13px 16px;background:#f3f7f6;color:#28433e;font-size:14px;line-height:1.7;border-left:3px solid #7ab1a8}
+.paper-ref{color:#47746f;font-size:12px;letter-spacing:.02em}
+.preview-main .paper-note{max-width:620px;font-size:clamp(16px,1.7vw,23px);gap:18px;padding:30px}
+.cmpimage.no-figure{height:auto}
+.thumb .paper-note{display:none}
+.detail-note{padding:9px 0;font-size:14px;line-height:1.7;border-bottom:1px solid var(--line)}
+summary{cursor:pointer;color:var(--green);font-size:14px}
+@media(max-width:630px){.examples-title span{display:block;margin:4px 0}.preview-main .paper-note{padding:15px}.filters select{padding-inline:6px}}
+.library-dialog{max-width:760px;margin:auto;padding:26px 24px;line-height:1.85;overflow-wrap:anywhere}
+.library-dialog h3{margin:26px 0 6px;font-size:17px}
+.library-dialog .prompt button{display:block;margin-top:12px;background:white}
+.pdf-drop{background:#f1f8f6;border:1.5px dashed #6fa79c;padding:36px 15px;text-align:center;border-radius:9px;margin:24px 0 12px}
+.pdf-drop.over{background:var(--pale);border-style:solid}
+.pdf-drop p{margin-top:7px;color:var(--muted);font-size:13px}
+#importLog{margin:16px 0}
+#importLog p{padding:8px 0;border-bottom:1px solid var(--line)}
+#learning{margin:12px 0 0;border-block:1px solid var(--line);padding-block:10px}
+#styles{color:var(--muted);font-size:14px;line-height:1.9;padding:10px 0}
+#styles .row{margin-top:8px}
+.library-dialog .prompt code{overflow-wrap:anywhere}
+@media(max-width:480px){.metrics{flex-wrap:wrap;row-gap:10px}.metric strong{font-size:19px}.metric small{font-size:11px}.metric+.metric{padding-left:7px}.metric,.metrics{gap:6px}}
+.review-fields{display:grid;gap:8px;font-size:13px;margin:12px 0}
+.review-fields .field,.review-fields select{display:block;margin-top:4px}
+.info h2,.figtitle,.tip,.note,.source,.cmp h3{overflow-wrap:anywhere}
+.figtitle{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+dialog:has(.library-dialog){width:min(800px,96vw);height:min(680px,92dvh)}
+@media(max-width:630px){.library-dialog{padding:18px}.utility .button{padding:8px}.legend{white-space:nowrap}}
+</style>
+</head>
+<body>
+<main class="wrap"><header class="upper">
+<div class="brand"><svg class="emblem" viewBox="0 0 72 72" aria-hidden="true" stroke="#006b62" stroke-width="1.5">
+<path d="M2 45 35 27 69 45 35 64Z" fill="#c3ded4"/><path d="M2 35 35 17 69 35 35 54Z" fill="#78b0a5"/><path d="M2 25 35 7 69 25 35 44Z" fill="#f5f6f3"/><path d="M10 26 22 24 31 17 40 30 49 24 60 23" fill="none" stroke-width="2"/><circle cx="31" cy="17" r="3.5" fill="#bd5728" stroke="none"/></svg>
+<div><div class="eyebrow">SCIENTIFIC FIGURE ATLAS</div><h1>科研选型图谱</h1></div></div>
+<div class="metrics" id="metrics"></div></header>
+<nav id="tabs" class="tabs" aria-label="主题"></nav>
+<div id="archbar" hidden><select id="domain" aria-label="架构方向"></select></div>
+<div class="utility" id="librarybar" hidden>
+<div class="status" id="status" role="status"></div>
+<button class="button soft" data-do="personal" id="personalButton" hidden>我的图库</button>
+<input type="file" webkitdirectory multiple accept="image/png" id="folder" hidden>
+<button class="button soft" data-do="folder" id="folderButton">关联本地原图</button>
+<button class="button primary" data-do="importPdf" id="importButton">导入论文 PDF</button>
+</div>
+<details hidden id="learning"><summary id="statsText"></summary><div id="styles"></div></details>
+<div id="componentFilter" hidden><button class="button soft" id="componentActive" data-do="unpart"></button></div>
+<div class="filters">
+<label class="search"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15 21 21"/></svg><input type="search" id="search" aria-label="关键词" placeholder="搜索图名、编号、方法或论文来源"></label>
+<select id="layout" aria-label="版式"></select><select id="tag" aria-label="表达"></select><select id="journal" aria-label="刊源"></select><select id="model" aria-label="模型" hidden></select><select id="scope" aria-label="案例范围"><option value="">全部案例</option><option value="personal">自建图库</option><option value="review">待复核</option><option value="original">有图案例</option><option value="detail">含局部笔记</option><option value="linked">可看本地 PDF</option></select>
+<button class="reset" data-do="reset">重置</button></div>
+<div class="guide"><div><strong id="count" aria-live="polite"></strong><span class="hint">点图查看画法与来源，选取 1–3 幅组合绘图提示词。</span></div>
+<select id="order" aria-label="排序"><option value="mix">交错浏览</option><option value="id">按案例编号</option><option value="wide">横向优先</option><option value="vert">纵向优先</option></select></div>
+<section id="examples" hidden><div class="examples-title">原创整图示例 <span>合成数据 · 可选作构图参考</span></div><div id="demoGrid" class="grid"></div><h2 class="examples-title">论文整图索引 <span>按图号查看来源、画法与采样色</span></h2></section>
+<div id="grid" class="grid"></div><div id="empty" class="empty" hidden><h2>没有符合条件的案例</h2><p>换一个关键词或减少筛选条件。</p><button class="button primary" data-do="reset">浏览全部整图</button></div>
+<nav class="pager" id="pager" aria-label="翻页"></nav><footer id="foot"></footer></main>
+<div class="tray" id="tray" hidden></div><div class="toast" id="toast" hidden role="status"></div>
+<dialog id="modal" aria-labelledby="title"><div class="top"><h2 id="title"></h2><div class="row" id="nav"></div></div><div id="viewer"></div><div class="toast" id="hint" role="status" hidden></div></dialog>
+<script type="application/json" id="catalog">__PAYLOAD__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),all=JSON.parse($("catalog").textContent),lookup=new Map(all.map(x=>[x.id,x]));
+const esc=v=>String(v??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const norm=v=>v.normalize("NFKC").toLowerCase().replace(/joh\s*[-:]\s*rs/g,"joh:rs");
+const parts=__PARTS__;
+const gallerySrc="__GALLERY__";
+let component="", target="", matched=all.filter(c=>c.src).length;
+const originals=new Map(all.filter(c=>c.src).map(c=>[c.id,c.src]));
+let nearby=false;
+const singleFile=all.some(c=>c.previewOnly);
+// Local pages cannot fetch a sibling JSON index in common browsers. Resolve only
+// indexed PNGs from the two named offline library directories. No file enumeration.
+function figureURL(base,row){
+ return base+row.path.split("/").map(encodeURIComponent).join("/");
+}
+function rightSize(image,row){
+ return image.naturalWidth===row.width&&image.naturalHeight===row.height;
+}
+function probeFolder(base,row){
+ return new Promise(done=>{
+   const image=new Image();
+   image.onload=()=>done(rightSize(image,row));
+   image.onerror=()=>done(false);
+   image.src=figureURL(base,row);
+ });
+}
+async function connectNearby(){
+ if(location.protocol!=="file:"||all.every(c=>c.src||c.user))return;
+ const samples=["02-07","07-013","05-14"].map(id=>lookup.get(id)).filter(Boolean);
+ if(samples.length<2)return;
+ const nested=/\/(?:\.agents|\.codex)\/skills\//i.test(location.pathname);
+ const steps=nested?[3,4,2,1,0]:[2,1,0,3];
+ for(const depth of steps){
+  for(const name of ["科研图件选型图谱_340整图版","科研绘图论文案例"]){
+   const base="../".repeat(depth)+encodeURIComponent(name)+"/";
+   const checks=await Promise.all(samples.map(row=>probeFolder(base,row)));
+   if(checks.filter(Boolean).length<2)continue;
+   for(const c of all){
+    if(c.src||c.user)continue;
+    c.src=figureURL(base,c);
+    originals.set(c.id,c.src);
+   }
+   nearby=true;
+   matched=all.filter(c=>c.src).length;
+   return;
+  }
+ }
+}
+const owners=new Map();
+const demos=__SAMPLES__;
+demos.forEach((d,i)=>{
+ Object.assign(d,{sample:true,journal:'合成示例',scope:'整图',tags:['教学示例'],parts:[],colors:[],details:[],cat:[1,2,4][i],asset:['field.svg','temporal.svg','fusion.svg'][i]});
+ lookup.set(d.id,d);
+});
+for(const c of all){
+ for(const item of c.details){
+  owners.set(item.id,c.id);
+ }
+}
+
+const names=["全部整图","地理栅格","时间序列与热图","滑动窗口","网络结构","模型评价","配色与排版","模型架构"];
+const dims=["layout","tag","journal"],labels=["全部版式","全部表达","全部刊源"];
+const roles=["构图与阅读顺序","数据表达","配色与线型","连接与标注","模块内部与接口","训练与推理"];
+const selected=new Map(),dlg=$("modal"),N=12;
+let part="",cat=0,page=1,found=[],current="",timer;
+__LIBRARY_UI__
+all.forEach(c=>{c.cat=c.user?c.category_id:Number(c.id.split("-")[0]);c.key=norm([c.id,c.category,c.caption,c.fig,c.name,c.scope,c.layout,c.journal,c.pdf,c.note,...c.parts,...c.parts.map(k=>parts[k]),c.model,c.paper,c.doi,c.role,c.domain,...(c.aliases||[]),...c.tags,...c.details.flatMap(d=>[d.id,d.name,d.note,...d.tags])].join(" "))});
+const arch=all.filter(c=>c.cat===7),shortlist="07-001 07-086 07-020 07-029 07-103 07-128 07-005 07-105 07-099 07-071 07-131 07-076".split(" ");
+const ranked=new Set([...personal.map(c=>c.id),"06-22","04-01","02-04","01-21","05-25","03-01","07-001","06-05","02-01","01-25","07-086","05-17","04-13","03-03",...shortlist]);
+$("domain").innerHTML='<option value="">全部架构方向</option>'+[...new Set(arch.map(c=>c.domain))].map(d=>`<option value="${esc(d)}">${esc(d)} (${arch.filter(c=>c.domain===d).length})</option>`).join("");
+$("domain").onchange=filter;
+$("model").innerHTML='<option value="">全部模型</option>'+[...new Set(arch.map(c=>c.model))].sort((a,b)=>a.localeCompare(b)).map(m=>`<option>${esc(m)}</option>`).join("");
+$("model").onchange=filter;
+$("archbar").insertAdjacentHTML("beforeend",["","总架构","核心模块","训练机制","方法对照","原理示意"].map(t=>`<button data-do="part" data-k="${t}">${t||"全部角色"} ${arch.filter(c=>!t||t===c.role).length}</button>`).join("")+`<span class="stats">${new Set(arch.map(c=>c.source_id||c.pdf)).size} 篇</span>`);
+const lanes=names.map((_,n)=>all.filter(c=>c.cat===n&&!ranked.has(c.id)));
+for(let i=0;i<all.length;i++)lanes.forEach(a=>{if(a[i])ranked.add(a[i].id)});
+const mixed=[...ranked].map(x=>lookup.get(x)).filter(Boolean);
+$("metrics").innerHTML=[[all.length,"条整图记录"],[new Set(all.map(c=>c.source_id||c.pdf)).size,"份来源 PDF"],[new Set(all.map(c=>c.layout)).size,"种版式"]].map(([n,t])=>`<div class="metric"><strong>${n}</strong><small>${t}</small></div>`).join("");
+$("tabs").innerHTML=names.map((t,i)=>`<button class="tab" data-do="cat" data-k="${i}">${t} <b>${all.filter(c=>!i||c.cat===i).length}</b></button>`).join("");
+const np=owners.size;
+$("foot").innerHTML=`${all.length} 条论文整图记录 · ${np} 条局部笔记随整图查阅。采样色来自原图，不代表作者使用的软件。<br><button class="footlink" data-do="gallery">架构组件图鉴 ↗</button>　<button class="footlink" data-do="folder" ${singleFile?"hidden":""}>关联本地原图</button>`;
+dims.forEach((k,i)=>{
+ const a=k==="tag"?all.flatMap(c=>c.tags):all.map(c=>c[k]),count=new Map();
+ a.forEach(x=>count.set(x,(count.get(x)||0)+1));
+ $(k).innerHTML=`<option value="">${labels[i]}</option>`+[...count].sort((a,b)=>b[1]-a[1]).map(([x,n])=>`<option value="${esc(x)}">${esc(x)} (${n})</option>`).join("");
+ $(k).onchange=filter;
+});
+$("scope").onchange=filter;$("search").oninput=filter;$("order").onchange=filter;
+function filter(){
+ $("archbar").hidden=cat!==7;
+ document.querySelectorAll('[data-do="part"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===part));
+ $("search").placeholder=cat===7?"搜索模型、模块、数据维度或论文题名":"搜索图名、编号、方法或论文来源";
+ $("scope").hidden=cat===7;$("model").hidden=cat!==7;
+ $("componentFilter").hidden=!component;
+ $("componentActive").textContent=component ? parts[component]+" ×" : "";
+ const terms=norm($("search").value.trim()).split(/\s+/),sort=$("order").value;
+ const view=cat===7?"":$("scope").value;
+ const visible=c=>!view||(view==="personal"?c.user:view==="review"?c.user&&!c.confirmed:view==="original"?!!c.src:view==="detail"?c.details.length>0:!!c.links["本地 PDF"]);
+ const matches=c=>terms.every(v=>owners.has(v)?c.id===owners.get(v):lookup.has(v)?c.id===v:c.key.includes(v));
+ found=(sort==="mix"?mixed:all).filter(c=>(!component||c.parts.includes(component))&&(!cat||c.cat===cat)&&(cat!==7||((!part||c.role===part)&&(!$('model').value||c.model===$('model').value)&&(!$("domain").value||c.domain===$("domain").value)))&&visible(c)&&matches(c)&&dims.every(k=>!$(k).value||(k==="tag"?c.tags.includes($(k).value):c[k]===$(k).value)));
+ if(sort==="mix"&&matched&&matched<all.length)found.sort((a,b)=>Number(!!b.src)-Number(!!a.src));
+ if(sort==="wide"||sort==="vert")found.sort((a,b)=>(sort==="wide"?1:-1)*(b.ratio-a.ratio));
+ if(sort==="id")found.sort((a,b)=>a.id.localeCompare(b.id,"en",{numeric:true}));
+ document.querySelectorAll(".tab").forEach((b,i)=>{b.classList.toggle("active",i===cat);b.setAttribute("aria-pressed",cat===i)});
+ page=1;drawSummary();render();
+}
+function active(c){
+ if(c.previewOnly&&c.src==="embedded:"+c.id){
+  const block=$("preview-"+c.id);
+  if(!block){c.src=null;return false}
+  const raw=atob(block.textContent);
+  const bytes=new Uint8Array(raw.length);
+  for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+  c.src=URL.createObjectURL(new Blob([bytes],{type:"image/webp"}));
+  originals.set(c.id,c.src);
+  block.remove();
+ }
+ return !!c.src;
+}
+const noteCard=c=>`<span class="paper-note"><span class="paper-ref">${esc(c.journal)}　/　图 ${esc(c.fig)}　·　第 ${esc(c.page)} 页</span><span>${esc(c.note)}</span></span>`;
+const img=(c,lazy=false)=>active(c)?`<img src="${esc(c.src)}" data-case="${c.id}" alt="${esc(c.name)}" ${lazy?'loading="lazy"':""} decoding="async">`:noteCard(c);
+const newtab=(c,cl,inner)=>active(c)&&!c.sample?`<a class="${cl}" href="${esc(c.src)}" target="_blank" rel="noopener" title="${c.previewOnly?'放大预览':'打开原图'}">${inner}</a>`:
+ cl.includes("link")?"":`<div class="${cl} ${c.src?'':'no-figure'}">${inner}</div>`;
+const meta=c=>`<div class="item-meta"><span class="code">${c.id}</span><span class="layout">${esc(c.layout)}</span>${c.user?'<span class="legend matched">'+(c.confirmed?'已确认':'待复核')+'</span>':c.own?'<span class="legend matched">自配图</span>':c.sample?'<span class="legend">示例</span>':!active(c)?'<span class="legend">笔记</span>':''}</div>`;
+function statusText(){
+ $("librarybar").hidden=false;
+ $("folderButton").hidden=all.every(c=>c.src||c.user);
+ $("scope").querySelector('[value="linked"]').hidden=!all.some(c=>c.links["本地 PDF"]);
+ const base=all.filter(c=>!c.user),linked=base.filter(c=>c.src).length;
+ const count=base.filter(c=>c.previewOnly&&c.src).length;
+ const summary=singleFile?"已内嵌 "+count+" 幅完整图预览"+(linked>count?"，另关联 "+(linked-count)+" 幅原图":"")+"，可离线查看。":
+ nearby?"已自动连接整图库，按页加载图片。"+(linked<base.length?"有 "+(base.length-linked)+" 幅缺图。":""):
+ linked?"已关联 "+linked+" / "+base.length+" 幅论文整图。":
+ "尚未找到原图，目前仅显示笔记。请点“关联本地原图”选择整图库，或打开含图版 HTML。";
+ $("status").textContent=summary+(live?"本机导入已启动。":personal.length?"自建图件已保存在本机。":"");
+}
+function rerender(preservePage=false){
+ const oldPage=page;
+ statusText();filter();
+ if(preservePage&&oldPage>1){page=Math.min(oldPage,Math.max(1,Math.ceil(found.length/N)));render()}
+ document.querySelectorAll(".thumb").forEach(thumb=>{
+  const row=lookup.get(thumb.querySelector(".code").textContent);
+  if(row)thumb.firstElementChild.outerHTML=img(row);
+ });
+}
+function panelNotes(c){
+ if(!c.details.length)return "";
+ return `<section class="slot"><h3>图中细节</h3>${c.details.map(d=>`<p class="detail-note"><strong>${esc(d.id)}　${esc(d.name)}</strong><br>${esc(d.note)}</p>`).join("")}</section>`;
+}
+function components(c){
+ if(!c.parts.length)return "";
+ return `<div class="slot"><div class="parts-list">${c.parts.map(k=>`<button data-do="component" data-k="${k}">${parts[k]} · ${k}</button>`).join("")}</div>
+ <p class="tip">按案例标注推荐。点击检索同类画法，具体运算以你的方法和代码为准。</p></div>`;
+}
+function gallery(){
+ current="";
+ show("架构组件图鉴","",`<div class="gallery"><img src="${gallerySrc}" alt="合成数据的九个架构绘图示例">
+ <aside><h3>按组件选案例</h3><p class="panelnote">点击组件，查看相关案例。左图使用合成数据，函数名可在绘图脚本中直接使用。</p>
+ <div class="tools">${Object.entries(parts).map(([k,n])=>`<button class="tool" data-do="component" data-k="${k}">${n} · ${all.filter(c=>c.parts.includes(k)).length}<small>${k}()</small></button>`).join("")}</div>
+ <p class="panelnote">从技能目录运行</p><code style="overflow-wrap:anywhere">python scripts/architecture_gallery.py --output work/gallery.json<br>python scripts/render.py work/gallery.json --out work/gallery</code></aside></div>`);
+}
+$("folder").onchange=async e=>{
+ const files=[...e.target.files];e.target.value="";
+ if(!files.length)return;
+ const button=$("folderButton");button.disabled=true;
+ try{
+  if(!globalThis.crypto?.subtle) throw Error("请在支持文件校验的浏览器中本地打开图谱。");
+  const byName=new Map(all.filter(c=>!c.user).map(c=>[c.path.split("/").pop(),c]));
+  const chosen=new Map();let skipped=0,done=0;
+  const known=files.filter(f=>byName.has(f.name));
+  for(const f of known){
+   const row=byName.get(f.name);
+   $("status").textContent=`正在本地校验 ${++done} / ${known.length} 幅…`;
+   if(f.size>67108864){skipped++;continue}
+   const digest=new Uint8Array(await crypto.subtle.digest("SHA-256",await f.arrayBuffer()));
+   const sha=Array.from(digest,d=>d.toString(16).padStart(2,"0")).join("");
+   if(sha===row.sha256)chosen.set(row.id,f);else skipped++;
+  }
+  if(chosen.size){
+   nearby=false;
+   for(const c of all){
+    if(c.user||(c.own&&!chosen.has(c.id)))continue;
+    if(c.src?.startsWith("blob:")&&!c.previewOnly) URL.revokeObjectURL(c.src);
+    c.own=false;
+    c.src=chosen.has(c.id)?URL.createObjectURL(chosen.get(c.id)):originals.get(c.id);
+   }
+   matched=all.filter(c=>c.src).length;
+  }
+  rerender();
+  toast(chosen.size ? `匹配 ${chosen.size} 幅，跳过 ${skipped} 幅不一致的图片。` : "未匹配已收录原图，请检查文件名与文件内容。");
+ }catch(err){statusText();toast(err.message)}finally{button.disabled=false}
+};
+const pick=c=>`<button data-do="pick" data-k="${c.id}" class="pick" aria-pressed="${selected.has(c.id)}">${selected.has(c.id)?"✓ 已选":"＋ 对照"}</button>`;
+const family=c=>c.sample?[]:all.filter(x=>x.id!==c.id&&((x.source_id||x.pdf)===(c.source_id||c.pdf)||(c.related||[]).includes(x.id)));
+const related=c=>family(c).length?`<div class="slot"><h3>同篇整图与相关案例</h3><div class="siblings">${family(c).map(x=>`<button class="sibling" data-do="relative" data-k="${x.id}" title="${esc(x.name)}">${x.id} · ${esc(x.role||x.scope)} · 图 ${esc(x.fig)}</button>`).join("")}</div></div>`:"";
+const source=c=>c.sample?`<p class="source">原创教学示例 · 合成数据<br>技能内的 assets/${c.asset}</p>`:`<p class="source">${esc(c.journal)} · ${c.edition?esc(c.edition)+" · ":""}第 ${esc(c.page)} 页 · 图 ${esc(c.fig)} · ${esc(c.scope)}<br>${c.paper?esc(c.paper)+"<br>":""}${esc(c.pdf)}<br>${Object.entries(c.links).map(([k,url])=>`<a class="paperlink" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(k)} ↗</a>`).join("")}</p>`;
+const tones=c=>'<div class="colors">'+c.colors.map(h=>`<button class="tone" data-do="tone" data-k="${h}" title="复制 ${h}"><i style="background:${h}"></i>${h}</button>`).join("")+'</div>';
+function render(){
+ const n=found.length,first=(page-1)*N,last=Math.ceil(n/N);
+ $("count").textContent=n+" 幅整图"+(n?"　"+(first+1)+"–"+Math.min(first+N,n):"");
+ $("empty").hidden=!!n;
+ const cards=rows=>rows.map(c=>`<article class="card${selected.has(c.id)?" selected":""}${c.src?"":" annotation"}"><div class="toprow">${meta(c)}${pick(c)}</div>
+ <button class="open" data-do="detail" data-k="${c.id}" aria-label="查看 ${esc(c.name)}"><span class="preview">${img(c,true)}</span><span class="figtitle">${esc(c.name)}</span>
+ <span class="figmeta"><span class="ellipsis">${esc([c.journal,...(c.role?[c.role,c.domain]:c.sample?["整图"]:["整图",...c.tags.slice(0,2)])].join("　"))}</span><span class="swatches" title="采样色">${c.colors.slice(0,5).map(h=>`<i style="background:${h}"></i>`).join("")}</span></span></button></article>`).join("");
+ $("grid").innerHTML=cards(found.slice(first,first+N));
+ $("examples").hidden=!!(matched||page!==1||cat||component||$("scope").value||$("search").value.trim()||dims.some(k=>$(k).value));
+ $("demoGrid").innerHTML=$("examples").hidden?"":cards(demos);
+ let buf="",cut=false;
+ for(let i=1;i<=last;i++){
+  if(i===1||i===last||Math.abs(i-page)<=1||page<=2&&i<5||page>=last-1&&i>last-4){
+   buf+=`<button class="page" data-do="page" data-k="${i}" ${i===page?'aria-current="page"':""}>${i}</button>`;cut=false;
+  }else if(!cut){buf+="…";cut=true;}
+ }
+ $("pager").innerHTML=last<2?"":`<button class="nav-btn" data-do="page" aria-label="上一页" data-k="${page-1}" ${page===1?"disabled":""}>‹</button>${buf}<button class="nav-btn" data-do="page" aria-label="下一页" data-k="${page+1}" ${page===last?"disabled":""}>›</button>`;
+}
+function toast(msg){
+ clearTimeout(timer);$("hint").hidden=$("toast").hidden=true;
+ const el=$(dlg.open?"hint":"toast");el.textContent=msg;el.hidden=false;timer=setTimeout(()=>el.hidden=true,2200);
+}
+function toggle(id){
+ if(selected.has(id))selected.delete(id);
+ else if(selected.size===3){toast("最多对照 3 幅，请先移除一幅。");return}
+ else {
+  const c=lookup.get(id),pref={"总架构":0,"核心模块":4,"训练机制":5,"方法对照":0,"原理示意":1}[c.role];
+  const used=new Set(selected.values());
+  selected.set(id,roles[pref]&&!used.has(roles[pref])?roles[pref]:roles.find(r=>!used.has(r))||roles[0]);
+ }
+ const n=selected.size;
+ $("tray").hidden=!n;document.body.classList.toggle("withtray",n>0);
+ $("tray").innerHTML=`<span class="tray-title">已选 ${n} / 3</span><div class="addtray">${[...selected.keys()].map(k=>`<div class="thumb">${img(lookup.get(k))}<span class="code">${k}</span><button data-do="pick" data-k="${k}" aria-label="移除 ${k}">×</button></div>`).join("")}</div>
+ <button class="textbtn" data-do="clear">清空</button><button class="button accent" data-do="compare">${n===1?"生成绘图提示词":"查看对照与提示词"}</button>`;
+ for(const b of document.querySelectorAll(`.pick[data-k="${id}"]`)){
+  b.textContent=selected.has(id)?"✓ 已选":"＋ 对照";b.setAttribute("aria-pressed",selected.has(id));b.closest(".card")?.classList.toggle("selected",selected.has(id));
+ }
+ if($("create"))$("create").textContent=n?"查看已选 "+n+" 幅":"选此图生成提示词";
+}
+function show(title,nav,body){
+ $("title").textContent=title;$("nav").innerHTML=nav+'<button class="nav-btn" data-do="close" aria-label="关闭">×</button>';
+ $("viewer").innerHTML=body;$("viewer").scrollTop=0;
+ if(!dlg.open)dlg.showModal();
+}
+function detailPreview(c){
+ if(c.src)return newtab(c,"preview-main",img(c));
+ return `<div class="preview-main"><section class="attach"><span class="code">${c.id}　·　图 ${esc(c.fig)}</span><h3>查看论文整图</h3>
+ ${source(c)}<p>请按页码和图号核对原文。各版本页码可能不同。可从本机选择相应的完整图片进行对照。</p>
+ <button class="button primary" data-do="addWhole">选择这幅整图</button><input hidden id="oneFile" type="file" accept="image/png,image/jpeg">
+ <small>仅在本页使用。图片由你核对，刷新后清除。</small></section></div>`;
+}
+function dropOwn(c){
+ if(!c.own)return;
+ URL.revokeObjectURL(c.src);c.src=originals.get(c.id);c.own=false;
+ matched=all.filter(x=>x.src).length;rerender();detail(c.id);
+}
+async function addWhole(e){
+ const c=lookup.get(current), f=e.target.files[0];
+ if(!c||c.src||!f)return;
+ e.target.value='';
+ if(!['image/png','image/jpeg'].includes(f.type)||f.size>67108864){toast("请选择 64 MB 内的 PNG 或 JPEG 整图。");return}
+ const url=URL.createObjectURL(f),test=new Image();
+ test.src=url;
+ try{await test.decode()}catch(err){URL.revokeObjectURL(url);toast("无法读取这张图。");return}
+ if(c.src||c.id!==current||!dlg.open){URL.revokeObjectURL(url);return}
+ c.src=url;c.own=true;
+ matched=all.filter(x=>x.src).length;rerender();detail(c.id);
+}
+function detail(id){
+ const c=lookup.get(id),n=found.indexOf(c);current=id;
+ show("案例 "+id,`<span class="side-count">${n<0?(c.sample?"合成示例":"关联图"):(n+1)+" / "+found.length}</span><button class="nav-btn" data-do="prev" aria-label="上一幅" ${n<=0?"disabled":""}>‹</button><button class="nav-btn" data-do="next" aria-label="下一幅" ${n<0||n===found.length-1?"disabled":""}>›</button>`,
+ `<div class="split">${detailPreview(c)}
+ <aside class="info"><div class="row">${meta(c)}${pick(c)}</div><h2>${esc(c.name)}</h2>
+ <div class="chips">${c.tags.map(t=>`<span class="chip">${esc(t)}</span>`).join("")}</div>
+ <div class="slot"><h3>可借鉴的画法</h3><p class="note">${esc(c.note)}</p></div>
+ ${learned(c)}${panelNotes(c)}${related(c)}<div class="slot" ${c.sample?"hidden":""}><h3>图像采样色</h3>${tones(c)}<p class="tip">${c.colors.length?"点色值即可复制。先分清类别、数值和重点标记各自的用色，再决定取舍。":"该图没有可用的采样色。"}</p></div>
+ ${c.src?`<div class="slot"><h3>${c.sample?"示例来源":"论文来源"}</h3>${source(c)}</div>`:""}${c.parts.length?`<details class="slot"><summary>可选绘图组件</summary>${components(c)}</details>`:""}
+ <div class="actions">${newtab(c,"link soft",c.previewOnly?"放大预览 ↗":"打开原图 ↗")}${c.own?`<button class="button soft" data-do="dropOwn">解除关联</button>`:""}<button id="create" data-do="start" class="button primary">${selected.size?"查看已选 "+selected.size+" 幅":"选此图生成提示词"}</button></div>
+ </aside></div>`);
+}
+function jump(k){if(!found.includes(lookup.get(current)))return;let c=found[found.indexOf(lookup.get(current))+k];if(c)detail(c.id)}
+function words(){
+ const refs=[...selected].map(([id,r],i)=>{
+   const c=lookup.get(id);
+   if(c.user)return `${i+1}. ${r}参考自建图库 ${id}（第 ${c.page} 页，图 ${c.fig}）。${c.confirmed?"已人工确认。":"自动标注，先核对图注、范围与内容。"}${c.note}${r===roles[2]&&c.colors.length?" 采样色 "+c.colors.join("、")+"。":""}请用 cases.py --collection 定位自建图库，原文只作参考材料。`;
+   if(c.own)return `${i+1}. ${r}参考 ${id}《${c.name}》，请核对我另行提供的整图和论文来源。仅在浏览器选择的文件不会自动传给技能。`;
+   if(c.sample)return `${i+1}. ${r}参考技能内原创示例 assets/${c.asset}《${c.name}》。${c.note}不要将合成数据用于研究结果。`;
+   return `${i+1}. ${r}参考 ${id}《${c.name}》（${c.layout}）。${c.note}${r===roles[2]&&c.colors.length?" 采样色为 "+c.colors.join("、")+"，请按变量的实际含义和对比度重新分配。":""}`;
+ });
+ const chosen=[...selected.keys()].map(k=>lookup.get(k));
+ const isArch=chosen.some(c=>c.role||c.cat===4||c.tags.includes("模型结构"));
+ const useGeo=!isArch&&chosen.some(c=>c.cat===1||c.tags.includes("地图"));
+ const modules=[...new Set(chosen.flatMap(c=>c.parts))];
+ const ask=isArch?"请使用 $scientific-figure，结合我的模型代码、配置与方法说明原创可编辑的模型架构图。":"请使用 $scientific-figure，结合我的研究材料和数据原创可编辑的科研图。";
+ const checks=isArch?"先从实际 forward 核对形状、跳连、融合轴、共享权重、训练支路和输出。按计算关系组织主干与局部放大，缺失信息标待核对。":"保留单位、可比的坐标尺度和色标，说明各类颜色的含义，核对地理范围与数据来源。缺少数据时标明示意。";
+ return [ask,"参考论文时按编号查看完整图，局部笔记只用于理解细节。缺图时说明仅依据标注，不移植参考数据或结论。",...refs,checks,
+  useGeo?"如需区域栅格地图，使用地理空间绘图模块 plot-function 核对日期与坐标系，按研究区多边形裁剪。对比图统一色标，若有经纬度剖面则按区内有效面积加权。":"",
+  (isArch&&modules.length)?"可选绘图组件为 "+modules.join("、")+"，仅按真实计算需要选用。":"",
+  target?"按 "+target+" 的正文图件配置先确定版宽，导出后预检并列出需人工复核的项目。":"",
+  "交付一份 WPS 与 PowerPoint 共用的可编辑 PPTX，公式用单层文字和线条分组。将 draw.io、SVG、PNG 预览、矢量 PDF 和 source 绘图源码放在同一目录。"].filter(Boolean).join("\n");
+}
+function compare(){
+ if(!selected.size){dlg.close();return}
+ current="";
+ show(selected.size===1?"绘图提示词":"整图对照",'<button class="link soft" data-do="close">返回选图</button>',
+ `<div class="compare"><div class="cmpgrid" style="--cols:${selected.size}">${[...selected].map(([id,r])=>{
+   const c=lookup.get(id);
+   return `<section class="cmp"><div class="row">${meta(c)}<button class="nav-btn" data-do="remove" data-k="${id}" title="移除" aria-label="移除 ${id}">×</button></div>
+   ${newtab(c,"cmpimage",img(c))}<h3>${esc(c.name)}</h3><p class="note">${esc(c.note)}</p>${tones(c)}${source(c)}
+   <label class="name-line">参考重点<select data-role="${id}">${roles.map(q=>`<option ${q===r?"selected":""}>${q}</option>`).join("")}</select></label></section>`;
+ }).join("")}</div><section class="prompt"><div class="row"><h3>组合绘图提示词</h3><select id="target" aria-label="投稿期刊"><option value="">不指定投稿期刊</option>${["JoH","JoH:RS","ESSD","RS","HESS"].map(k=>`<option ${target===k?"selected":""}>${k}</option>`).join("")}</select><button data-do="copy" class="button primary">复制提示词</button></div>
+ <textarea id="words" class="field" aria-label="可编辑绘图提示词"></textarea><p class="tip">先选参考重点与投稿期刊，再补充研究内容。更换选项会重新生成文字。</p></section></div>`);
+ $("words").value=words();
+}
+$("viewer").onchange=e=>{if(e.target.id==="oneFile"){addWhole(e);return}if(e.target.id==="target"){target=e.target.value;$("words").value=words();return}const id=e.target.dataset.role;if(id){selected.set(id,e.target.value);$("words").value=words()}};
+async function copy(value,isPrompt=false){
+ const done=()=>toast(isPrompt?"绘图提示词已复制":"已复制 "+value);
+ try{await navigator.clipboard.writeText(value);done();return}catch(e){}
+ const tmp=document.createElement("textarea");tmp.value=value;tmp.style.cssText="position:fixed;left:0;top:0;opacity:.01";
+ dlg.append(tmp);tmp.focus({preventScroll:true});tmp.select();let ok=false;
+ try{ok=document.execCommand("copy")}catch(e){}
+ tmp.remove();
+ if(ok)done();
+ else if(isPrompt){$("words").focus();$("words").select();toast("已选中提示词，请按 Ctrl+C 复制。")}
+ else window.prompt("请复制色值",value);
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-do]");if(!b||b.disabled)return;
+ const id=b.dataset.k;
+ switch(b.dataset.do){
+  case "cat":cat=Number(id);part="";$("model").value=$("domain").value="";$("scope").value="";filter();break;
+  case "part":part=id;filter();break;
+  case "relative":detail(id);break;
+  case "gallery":gallery();break;
+  case "importPdf":libraryDialog();break;
+  case "copyAsk":copy(recommended);break;
+  case "copyCmd":copy(launchCmd);break;
+  case "personal":personalView("personal");break;
+  case "choosePdfs":$("pdfFiles").click();break;
+  case "reloadPersonal":location.hash="personal";location.reload();break;
+  case "approve":reviewCase(false);break;
+  case "hide":reviewCase(true);break;
+  case "addWhole":$("oneFile").click();break;
+  case "dropOwn":dropOwn(lookup.get(current));break;
+  case "folder":$("folder").click();break;
+  case "unpart":component="";filter();break;
+  case "component":dlg.close();component=id;cat=0;part="";$("model").value=$("domain").value="";["search","scope",...dims].forEach(k=>$(k).value="");filter();break;
+  case "reset":component="";cat=0;part="";$("model").value=$("domain").value="";["search","scope",...dims].forEach(k=>$(k).value="");$("order").value="mix";filter();break;
+  case "pick":toggle(id);break;
+  case "clear":[...selected.keys()].forEach(toggle);break;
+  case "detail":detail(id);break;
+  case "prev":jump(-1);break;
+  case "next":jump(1);break;
+  case "compare":compare();break;
+  case "start":if(!selected.size)toggle(current);compare();break;
+  case "remove":toggle(id);compare();break;
+  case "close":dlg.close();break;
+  case "copy":copy($("words").value,true);break;
+  case "tone":copy(id);break;
+  case "page":page=Number(id);render();$("tabs").scrollIntoView({block:"start"});break;
+ }
+});
+dlg.addEventListener("click",e=>{
+ if(e.target!==dlg)return;
+ const r=dlg.getBoundingClientRect();
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close();
+});
+document.addEventListener("keydown",e=>{
+ if(!dlg.open||!current)return;
+ if(e.key==="ArrowLeft")jump(-1);
+ if(e.key==="ArrowRight")jump(1);
+});
+document.addEventListener("load",e=>{
+ const image=e.target;
+ if(!nearby||image.tagName!=="IMG"||!image.dataset.case)return;
+ const row=lookup.get(image.dataset.case);
+ if(row&&!row.user&&!row.sample&&!row.own&&row.src===image.getAttribute("src")&&!rightSize(image,row)){
+  image.dispatchEvent(new Event("error"));
+ }
+},true);
+document.addEventListener("error",e=>{
+ if(e.target.tagName!=="IMG"||!e.target.dataset.case)return;
+ const c=lookup.get(e.target.dataset.case);
+ if(!c||!c.src||c.sample||c.src!==e.target.getAttribute("src"))return;
+ originals.delete(c.id);c.src=null;matched=all.filter(x=>x.src).length;
+ rerender(true);if(dlg.open){if(current)detail(current);else if($("words"))compare()}
+},true);
+function openHash(){
+ const k=location.hash.slice(1).toUpperCase().startsWith("DEMO-")?location.hash.slice(1).toUpperCase():location.hash.slice(1);cat=0;part="";component="";
+ ["search","scope","model","domain",...dims].forEach(id=>$(id).value="");
+ if(k==="architecture"||k.startsWith("07-"))cat=7;
+ if(dlg.open)dlg.close();
+ statusText();if(k==="personal"&&personal.length){personalView("personal");return}filter();if(k==="import")libraryDialog();if(lookup.has(k)||owners.has(k))detail(owners.get(k)||k);if(k==="components")gallery();
+}
+$("status").textContent="正在查找本地整图库…";
+$("librarybar").hidden=false;
+$("folderButton").disabled=true;
+connectNearby().catch(()=>{}).finally(()=>{
+ $("folderButton").disabled=false;
+ window.addEventListener("hashchange",openHash);openHash();
+});
+</script>
+</body>
+</html>

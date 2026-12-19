@@ -1,0 +1,93 @@
+{
+  "lake": {
+    "ink": "#102F4B",
+    "sub": "#4F697F",
+    "data": "#145D91",
+    "pale": "#E7F3FC",
+    "line": "#50728D",
+    "model": "#08756B",
+    "mint": "#E3F5F0",
+    "warm": "#AC4B12",
+    "cream": "#FFF2E1",
+    "rule": "#CCDAE4",
+    "white": "#FFFFFF"
+  },
+  "indigo": {
+    "ink": "#263051",
+    "sub": "#575F80",
+    "data": "#564B98",
+    "pale": "#F0EEFF",
+    "line": "#5D6483",
+    "model": "#305F9C",
+    "mint": "#E6F1FC",
+    "warm": "#A54547",
+    "cream": "#FFF0EE",
+    "rule": "#DDDDED",
+    "white": "#FFFFFF"
+  },
+  "mono": {
+    "ink": "#151515",
+    "sub": "#404040",
+    "data": "#252525",
+    "pale": "#EDEDED",
+    "line": "#3B3B3B",
+    "model": "#343434",
+    "mint": "#F9F9F9",
+    "warm": "#181818",
+    "cream": "#E4E4E4",
+    "rule": "#B4B4B4",
+    "white": "#FFFFFF"
+  },
+  "estuary": {
+    "ink": "#163C43",
+    "sub": "#415E61",
+    "data": "#006F80",
+    "pale": "#E3F3F4",
+    "line": "#526F76",
+    "model": "#A64724",
+    "mint": "#FAE7D9",
+    "warm": "#705290",
+    "cream": "#EFEAF6",
+    "rule": "#D0DDDE",
+    "white": "#FFFFFF"
+  },
+  "orchid": {
+    "ink": "#272441",
+    "sub": "#535168",
+    "data": "#53469A",
+    "pale": "#EDEAF9",
+    "line": "#726C89",
+    "model": "#146B71",
+    "mint": "#DEF1EE",
+    "warm": "#905918",
+    "cream": "#FCF1CD",
+    "rule": "#DAD5E7",
+    "white": "#FFFFFF"
+  },
+  "mineral": {
+    "ink": "#202F46",
+    "sub": "#4E5F70",
+    "data": "#285789",
+    "pale": "#E5EFF9",
+    "line": "#566984",
+    "model": "#007260",
+    "mint": "#DAF1EB",
+    "warm": "#A04C25",
+    "cream": "#FBE8D8",
+    "rule": "#CDD9DF",
+    "white": "#FFFFFF"
+  },
+  "clay": {
+    "ink": "#372F2C",
+    "sub": "#685851",
+    "data": "#96503E",
+    "pale": "#F7E8DF",
+    "line": "#7B6D62",
+    "model": "#315A52",
+    "mint": "#E4F0EC",
+    "warm": "#6B5381",
+    "cream": "#F0EAF5",
+    "rule": "#DAD2CA",
+    "white": "#FFFFFF"
+  }
+}

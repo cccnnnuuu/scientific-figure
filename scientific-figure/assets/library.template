@@ -1,0 +1,111 @@
+// Personal figures are persisted by the local Python process, never a remote service.
+const personal=all.filter(c=>c.user), live=document.body.dataset.live==="1";
+const recommended='请使用 $scientific-figure，把我提供的 PDF 批量导入自建图库。保留论文整图和出处，按图注、版式和配色分类，列出需要复核的裁切和分类，更新我的科研图件选型图谱。';
+const launchCmd="python scientific-figure/scripts/paper_library.py serve";
+let importing=false;
+$("personalButton").hidden=!personal.length;
+$("personalButton").textContent="我的图库 · "+personal.length;
+$("scope").querySelector('[value="personal"]').hidden=!personal.length;
+$("scope").querySelector('[value="review"]').hidden=!personal.length;
+$("scope").querySelector('[value="review"]').textContent="待复核 ("+personal.filter(c=>!c.confirmed).length+")";
+function personalView(scope){
+  part="";cat=0;component="";
+  ["model","domain","search",...dims].forEach(k=>$(k).value="");
+  $("scope").value=scope;filter();
+}
+function formatCounts(rows,key){
+ const count=new Map();
+ for(const c of rows){const value=c[key]; count.set(value,(count.get(value)||0)+1)}
+ return [...count].sort((x,y)=>y[1]-x[1]).slice(0,4).map(([k,n])=>esc(k)+' '+n+' 幅').join('　·　');
+}
+function drawSummary(){
+ const subset=found.filter(c=>c.user);
+ $("learning").hidden=!subset.length;
+ if(!subset.length)return;
+ const ratios=subset.map(c=>c.ratio).sort((a,b)=>a-b),middle=Math.floor(subset.length/2);
+ const med=(ratios[middle]+ratios[Math.floor((subset.length-1)/2)])/2;
+ const total=subset.reduce((s,r)=>s+r.chromatic_pct,0);
+ $("statsText").textContent='当前筛选内的自建图件 '+subset.length+' 幅　·　'+subset.filter(c=>!c.confirmed).length+' 幅待复核';
+ $("styles").innerHTML='<p>常见版式　'+formatCounts(subset,'layout')+'</p><p>宽高比中位数 '+med.toFixed(2)+'　·　平均有彩像素占比 '+(total/subset.length).toFixed(1)+'%</p><p>以下为各图的采样色，点击图号查看图注和测量依据。</p>'+
+ subset.slice(0,6).map(c=>'<div class="row"><button class="code" data-do="detail" data-k="'+c.id+'">'+c.id+'</button>'+tones(c)+'</div>').join('');
+}
+function learned(c){
+ if(!c.user)return "";
+ const style=c.style;
+ const evidence=[...style.evidence,...c.review,...style.review];
+ const category=['待核对',...names.slice(1)];
+ const options=category.map((k,i)=>'<option value="'+i+'" '+(i===c.category_id?'selected':'')+'>'+esc(k)+'</option>').join('');
+ const editBlock=live?`<details class="slot"><summary>校正分类和笔记</summary><div class="review-fields">
+ <label>图名<input class="field" id="rename" value="${esc(c.name)}"></label>
+ <label>类型<select id="recat">${options}</select></label>
+ <label>版式<input id="relayout" class="field" value="${esc(c.layout)}"></label>
+ <label>标签（逗号分隔）<input id="retags" class="field" value="${esc(c.tags.join('，'))}"></label>
+ <label>画法笔记<textarea id="renote" class="field">${esc(c.note)}</textarea></label>
+ <div class="actions"><button class="button primary" data-do="approve">确认并保存</button>
+ <button class="button soft" data-do="hide">隐藏误提图</button></div>
+ <p class="tip">隐藏后保留原图，可用 edit --id ${c.id} --show 恢复。</p>
+ </div></details>`:'<p class="tip">启动本机导入页后可校正分类、隐藏误提图。修改会保存在个人图库。</p>';
+ return `<section class="slot"><h3>${c.confirmed?'已人工确认':'自动分析 · 待复核'}　${esc(category[c.category_id])}</h3>
+ <p class="tip">${esc(c.caption||'未识别图注，请核对出处和边界。')}</p>
+ <p class="tip">${esc(c.width)} × ${esc(c.height)} px　·　${esc({'caption-below':'图注在下','caption-above':'图注在上','image-region':'图像区域'}[c.method])}　·　初始分类置信度${esc(style.confidence)}</p>
+ ${evidence.map(t=>'<p class="tip">'+esc(t)+'</p>').join('')}
+ <p class="tip">${style.palette.map(t=>esc(t.hex)+' '+esc(t.pct)+'%').join('　')}</p>
+ </section>${editBlock}`;
+}
+async function localPost(route,body,headers){
+ const r=await fetch(route,{method:"POST",body,headers:{"X-Atlas":"local",...headers}});
+ const data=await r.json();
+ if(!r.ok)throw Error(data.message||'操作失败，检查本机服务。');
+ return data;
+}
+async function reviewCase(hide){
+ const item={id:current,category:$('recat').value,name:$('rename').value,
+    tags:$('retags').value,note:$('renote').value,layout:$('relayout').value,hide,confirm:!hide};
+ try{
+   await localPost("edit",JSON.stringify(item),{'Content-Type':'application/json'});
+   location.hash=hide?"personal":item.id;location.reload();
+ }catch(e){toast(e.message)}
+}
+function libraryDialog(){
+ if(importing)return;
+ current="";
+ const basic=`<p>图片、分类、排版笔记和采样色保存在你的个人图库。新增论文可与内置案例一起筛选、对照和生成提示词。已有的选型图谱会保留。</p>`;
+ const controls=live?`<input hidden type="file" accept=".pdf,application/pdf" multiple id="pdfFiles">
+ <div id="pdfDrop" class="pdf-drop"><button class="button primary" data-do="choosePdfs">选择论文 PDF</button><p>也可将多份 PDF 拖到这里</p></div>
+ <p class="tip">文件只在本机处理，浏览器模式不保存 PDF 副本。每份上限 128 MiB。扫描件、同页多图或缺失图注可能需要复核。</p>
+ <div id="importLog" role="status" aria-live="polite"></div>
+ <button class="button primary" data-do="reloadPersonal" id="reloadPersonal" hidden>查看我的图库</button>`:
+ `<h3>在 Codex 里导入</h3><p>附上论文或提供文件夹路径，再使用下方提示词。</p>
+ <div class="prompt"><p>${esc(recommended)}</p><button class="button soft" data-do="copyAsk">复制提示词</button></div>
+ <h3>在浏览器里导入</h3>
+ <p>安装仓库根目录的 requirements.txt 后，在仓库根目录运行下面的命令。新打开的本机页面可以拖入 PDF、复核分类和更新图谱。</p>
+ <div class="prompt"><code>${launchCmd}</code><button class="button soft" data-do="copyCmd">复制命令</button></div>
+ <p class="tip">离线网页用于浏览。默认图库保存在用户主目录的 scientific-figure-library 文件夹中，可用 --out 指定自己的图库。再次启动时请使用相同目录。</p>`;
+ show("自建图库 · 导入论文 PDF","",'<section class="library-dialog">'+basic+controls+'</section>');
+ if(!live)return;
+ $("pdfFiles").onchange=e=>addPDFs([...e.target.files]);
+ const drop=$("pdfDrop");
+ drop.ondragover=e=>{e.preventDefault();drop.classList.add("over")};
+ drop.ondragleave=()=>drop.classList.remove("over");
+ drop.ondrop=e=>{e.preventDefault();drop.classList.remove("over");addPDFs([...e.dataTransfer.files])};
+}
+async function addPDFs(files){
+ if(importing||!files.length)return;
+ importing=true;
+ const log=$("importLog"),btn=$("reloadPersonal"),input=$("pdfFiles");
+ input.value="";btn.hidden=true;
+ const pick=$("pdfDrop").querySelector("button");
+ pick.disabled=true;
+ for(const [i,file] of files.entries()){
+   const row=document.createElement("p");log.append(row);
+   const label='['+(i+1)+'/'+files.length+'] '+file.name+'　';
+   row.textContent=label+'正在提取和分析…';
+   try{
+     if(!/\.pdf$/i.test(file.name)||file.size>128*1024*1024)throw Error('请选择 128 MiB 内的 PDF');
+     const data=await localPost("import",file,{'X-Name':encodeURIComponent(file.name)});
+     row.textContent=label+(data.restored?'已恢复 '+data.restored+' 幅，新增 '+data.added+' 幅':data.status==='duplicate'?'已导入，跳过重复文件':data.status==='imported'?'新增 '+data.added+' 幅':data.message);
+   }catch(e){row.textContent=label+e.message}
+ }
+ importing=false;pick.disabled=false;btn.hidden=false;
+ if(!dlg.open)toast("处理结束，刷新页面查看图库。");
+}

@@ -1,0 +1,7 @@
+plot-function 0.5.0 by Longhao Wang
+Upstream: https://github.com/GISWLH/plot-function
+Revision: c220624ae5d6e178e194d73a550c7dc038f0dc5d
+Scope: unchanged Python files of plot_function/ and the upstream MIT LICENSE.
+No upstream data, gallery images, example files or notebooks are bundled.
+Only the library API is used. Legacy notebook functions that require external
+assets or additional packages are outside this integration.
