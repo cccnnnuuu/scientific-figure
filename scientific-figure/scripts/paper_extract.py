@@ -94,7 +94,9 @@ def _graphics(page, rect):
         if kind not in ('fill-image', 'fill-path', 'stroke-path', 'fill-shade'):
             continue
         box = (pdf.Rect(bbox) * matrix) & rect
-        if box.is_empty or box.get_area() > rect.get_area()*.9:
+        # abs(Rect) gives the area in square points, including on PyMuPDF
+        # builds that do not expose the optional Rect.get_area alias.
+        if box.is_empty or abs(box) > abs(rect)*.9:
             continue
         if kind == 'fill-image':
             if min(box.width, box.height) > 8:
@@ -195,7 +197,7 @@ def _region(c, col, columns, lines, images, paths, below):
     # A single large plate (possibly landscape) can be surrounded by page
     # furniture and title fragments. Leave a margin around the plate.
     plates = [r for r in images if r.width > col.width*.2 and
-              r.height>25 and (region & r).get_area() > r.get_area()*.8]
+              r.height>25 and abs(region & r) > abs(r)*.8]
     if len(plates)==1 and not any((region & p).height>6 and p.width>6 for p in paths):
         plate = plates[0]
         if plate.width > col.width*.4 and plate.height > region.height*.55:
@@ -215,22 +217,22 @@ def _ink_box(pixels, region, page_box, zoom):
     box = pdf.Rect((cols[0]+bounds.x0)/zoom-2, (rows[0]+bounds.y0)/zoom-2,
                    (cols[-1]+1+bounds.x0)/zoom+2, (rows[-1]+1+bounds.y0)/zoom+2)
     box &= region
-    if box.width < 36 or box.height < 22 or box.get_area() < page_box.get_area()*.006:
+    if box.width < 36 or box.height < 22 or abs(box) < abs(page_box)*.006:
         return None
-    if ink.sum() < box.get_area() * (zoom**2) * .002:
+    if ink.sum() < abs(box) * (zoom**2) * .002:
         return None
     return box
 
 
 def _overlap(b, boxes):
-    return any((b & x).get_area() > .45*min(b.get_area(),x.get_area()) for x in boxes)
+    return any(abs(b & x) > .45*min(abs(b),abs(x)) for x in boxes)
 
 
 def _raster_groups(images, rect, used):
     """Low-confidence fallback, intentionally skipping logos and page scans."""
     candidates = [r for r in images if r.width > .10*rect.width and
                   r.height > .05*rect.height and
-                  .008 < r.get_area()/rect.get_area() < .73 and not _overlap(r,used)]
+                  .008 < abs(r)/abs(rect) < .73 and not _overlap(r,used)]
     if len(candidates) > 120:
         return
     groups = []
@@ -242,7 +244,7 @@ def _raster_groups(images, rect, used):
                 groups.remove(other)
         groups.append(b)
     for b in groups:
-        if (b.width >= rect.width*.17 and .02 < b.get_area()/rect.get_area() < .73
+        if (b.width >= rect.width*.17 and .02 < abs(b)/abs(rect) < .73
                 and not _overlap(b,used)):
             yield (b+(-3,-3,3,3)) & rect
 
@@ -269,7 +271,7 @@ def _candidates(page, rect):
             distance = box.y0-c.box.y1 if below else c.box.y0-box.y1
             if distance > 55:
                 continue
-            raster = any((b & box).get_area() > box.get_area()*.05 for b in images)
+            raster = any(abs(b & box) > abs(box)*.05 for b in images)
             vector = any((b & box).height > 14 and (b & box).width > 9 for b in paths)
             if not raster and not vector and sum(p.intersects(box) for p in paths)<3:
                 continue
@@ -329,7 +331,7 @@ def extract_pdf(path, *, dpi=160, pages=None):
                 page.set_rotation(rotation)
             for box,figure,caption,method,confidence,review in candidates:
                 area = (box*matrix) & page.rect
-                resolution = min(dpi, int(72*math.sqrt(_MAX_PIXELS/area.get_area())))
+                resolution = min(dpi, int(72*math.sqrt(_MAX_PIXELS/abs(area))))
                 if resolution < dpi:
                     review.append(f'图幅较大，渲染分辨率已限制为 {resolution} dpi')
                 image = page.get_pixmap(dpi=resolution,clip=area,alpha=False,
