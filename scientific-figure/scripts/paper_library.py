@@ -194,7 +194,7 @@ def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
     base=argparse.ArgumentParser(add_help=False)
     base.add_argument('--out',help='Private folder, default ~/scientific-figure-library')
-    base.add_argument('--library',help='Optional folder containing the original 340 PNGs')
+    base.add_argument('--library',help='Optional folder containing the original full-resolution PNGs')
     grp=p.add_subparsers(dest='action',required=True)
     command=grp.add_parser('import',parents=[base],help='Add PDFs or directories recursively')
     command.add_argument('paths',nargs='+')

@@ -14,13 +14,13 @@
 
 ## 图谱包含什么
 
-自建图库由使用者在本机导入自己的 PDF 后生成。图注、截图、个人笔记、采样结果和 PDF 路径均保留在个人目录。独立的 340 整图扩展按原始摘要校验，使用相对路径，未随代码仓库分发。仅在有权共享的范围内传递整图目录。参见[个人图库与原图目录](scientific-figure/references/paper_library.md)。
+自建图库由使用者在本机导入自己的 PDF 后生成。图注、截图、个人笔记、采样结果和 PDF 路径均保留在个人目录。独立的 1137 整图扩展按原始摘要校验，使用相对路径，未随代码仓库分发。仅在有权共享的范围内传递整图目录。参见[个人图库与原图目录](scientific-figure/references/paper_library.md)。
 
-[通用案例](scientific-figure/references/cases.json)和[架构案例](scientific-figure/references/architecture_cases.json)记录出处、图号、页码、构图笔记及原图识别信息。按整图浏览有 340 条记录，其中 21 条还收有 36 个局部编号的笔记。记录数量按入库案例计算，同一研究的不同版本或多幅图可以分别出现。
+[通用案例](scientific-figure/references/cases.json)和[架构案例](scientific-figure/references/architecture_cases.json)记录出处、图号、页码、构图笔记及原图识别信息。按整图浏览有 1137 条记录，其中 21 条还收有 36 个局部编号的笔记。记录数量按入库案例计算，同一研究的不同版本或多幅图可以分别出现。
 
 每条整图记录都有论文入口，可能指向 DOI、预印本或会议论文页面。图号和页码以实际引用的版本为准。例如可对照 [Remote Sensing 第 15 卷第 3192 号文章](https://www.mdpi.com/2072-4292/15/12/3192)和 [Autoformer 的 NeurIPS 论文页](https://proceedings.neurips.cc/paper_files/paper/2021/hash/bcc0d400288793e8bdcd7c19a8ac0c2b-Abstract.html)。索引提供查找线索，未逐条验证网页可达性或开放获取状态。
 
-- [科研绘图案例.html](scientific-figure/科研绘图案例.html) 内嵌 340 幅完整构图的压缩预览，由原有整图等比缩放为 WebP，最长边 1800 像素。原始 PNG、局部裁图和论文 PDF 保留在发布目录外。每幅图的详情页可查询来源、图号和页码。
+- [科研绘图案例.html](scientific-figure/科研绘图案例.html) 内嵌 1137 幅完整构图的压缩预览，由原有整图等比缩放为 WebP，最长边 1350 像素。原始 PNG、局部裁图和论文 PDF 保留在发布目录外。每幅图的详情页可查询来源、图号和页码。
 - **预览图及包含这些预览的页面截图需要单独核对分发许可。** 目前尚未逐图核实。项目代码许可不授予第三方插图的使用权。构建脚本校验预览内容和编号，校验通过仅说明文件匹配。
 - 借鉴构图时使用自己的研究数据，保留必要引用。复用他人的图像、数据或文字前，按对应材料的具体许可和使用场景核对署名及授权要求。论文链接和图号不代表授权。
 - 期刊参数的记录日期和来源见 [期刊配置](scientific-figure/journals/profiles.json)。投稿时以目标期刊当时的作者指南为准。

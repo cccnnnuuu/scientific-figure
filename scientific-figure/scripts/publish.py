@@ -2,6 +2,7 @@
 import argparse, copy, hashlib, json, math, os, shutil, subprocess, sys
 from pathlib import Path
 from profiles import select, save_data, ROOT
+from text_preflight import exceeds, label_box, preflight
 
 def audit_python(custom):
     for c in (custom or os.environ.get("SCIFIG_AUDIT_PYTHON"),sys.executable,shutil.which("python")):
@@ -12,16 +13,6 @@ def audit_python(custom):
 
 def overlap(a,b):
     return min(a[2],b[2])-max(a[0],b[0])>.5 and min(a[3],b[3])-max(a[1],b[1])>.5
-
-def label_box(n,d,sz):
-    from vector_export import _runs
-    lines=n['text'].split('\n')
-    w=max(sum(v for _,_,v in _runs(line,n.get('font') or d.get('font') or 'Microsoft YaHei',bool(n.get('bold')),sz,n.get('italic',False))) for line in lines)
-    fraction={'left':0,'right':1,'center':.5}[n.get('align','center')]
-    x=n['x']+fraction*(n['w']-w)
-    h=(.99+1.2*(len(lines)-1))*sz
-    y=n['y']+(n['h']-h)*.5
-    return (x,y,x+w,y+h)
 
 def fit(d,width,pt,enabled):
     """A bounded pass. Do not relocate data, shrink scientific text or force a collision."""
@@ -43,7 +34,7 @@ def fit(d,width,pt,enabled):
     pairs=[]; overflow=[]
     for i,(k,b) in enumerate(boxes.items()):
         n=labels[k]
-        if b[2]-b[0]>n['w']+1 or b[3]-b[1]>n['h']+1:overflow.append(k)
+        if exceeds(n,b[2]-b[0],b[3]-b[1]):overflow.append(k)
         for kk in list(boxes)[:i]:
             if overlap(b,boxes[kk]):pairs.append([k,kk])
     checks=[['文字交叠初筛',not pairs,f'{len(pairs)} 组疑似相交，依据字形宽度与估计行高。','项目目标'],
@@ -54,8 +45,18 @@ def public_json(d,path,source):
     """Preserve resolvable relative image references in the adapted edit source."""
     frozen=copy.deepcopy(d)
     initial=json.loads(source.read_text(encoding="utf-8-sig"))
+    # Re-expand chart vectors from the current data on every redraw. Generated labels
+    # and density keys have no source-array position and must not shift palette tokens.
     for collection in ('nodes','edges'):
-        for dst,src in zip(frozen[collection],initial[collection]):
+        indexed={element["id"]:element for element in frozen[collection]}
+        frozen[collection]=[]
+        for src in initial[collection]:
+            dst=indexed[src["id"]]
+            if src.get("kind")=="chart":
+                dst=copy.deepcopy(src)
+            if collection=="edges":
+                dst.update(source=src["source"],target=src["target"])
+            frozen[collection].append(dst)
             for key in ('color','stroke','fill'):
                 if str(src.get(key,'')).startswith('@'):
                     dst[key]=src[key]
@@ -84,6 +85,8 @@ def main():
     ap.add_argument('--submission-zip',action='store_true',
                     help='Create a figure-only ZIP for profiles with an archive stage. Default: files only.')
     ap.add_argument('--strict',action='store_true')
+    import ppt_fit
+    ppt_fit.add_args(ap)
     a=ap.parse_args()
     try:profiles=select(a.journal)
     except ValueError as exc:ap.error(str(exc))
@@ -98,8 +101,14 @@ def main():
     if not a.source or not a.out:ap.error('Need input layout and a fresh --out directory')
     if a.out.exists() and any(a.out.iterdir()):ap.error('Use a new folder to preserve existing edits')
     import render, vector_export
-    probe=audit_python(a.audit_python)
     original=render.read(a.source.resolve())
+    ppt_fit.cli_page(original,a)
+    ppt_fit.project(original)
+    try:
+        preflight(original,strict=a.strict)
+    except ValueError as exc:
+        ap.error(str(exc))
+    probe=audit_python(a.audit_python)
     panels=a.panels if a.panels is not None else original.get('panels',0)
     maps=a.maps if a.maps is not None else original.get('maps',0)
     if not 0<=panels<=26 or maps<0:ap.error('Review panel or map count')
@@ -120,6 +129,9 @@ def main():
         width=a.width_mm or p['width_mm']
         d=copy.deepcopy(original)
         state=fit(d,width,p['target_pt'],not a.no_fit)
+        visual=render.architecture_check(d,dest,width,p['target_pt'])
+        if visual:
+            state['visual_status']=visual
         page=1
         if state['adjusted']:
             signature=tuple(tuple(item) for item in state['adjusted'])

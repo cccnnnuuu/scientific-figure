@@ -47,21 +47,23 @@ def residual_add(c,key,x,y,a,b,r=18,color=INK):
     return key
 
 
-def mlp(c,key,x,y,w,h,widths,color,max_nodes=8,*,radius=9):
+def mlp(c,key,x,y,w,h,widths,color,max_nodes=8,*,radius=9,vertical=False):
     """Dense connections between a representative number of neurons per layer."""
     if len(widths)<2 or type(max_nodes) is not int or max_nodes<2:
         raise ValueError("at least two columns and max_nodes >= 2 required")
     dims.flatten(widths)
     counts = [min(k,max_nodes) for k in widths]
-    r = min(radius,h/(2.6*max(counts)),w/(3*len(widths)))
+    across,along=(w,h) if vertical else (h,w)
+    r = min(radius,across/(2.6*max(counts)),along/(3*len(widths)))
     if r<=0:
         raise ValueError("invalid MLP size")
     columns = []
     with c.group(key,"mlp",widths=list(widths),visible=counts,schematic=True):
         for i,n in enumerate(counts):
-            px = x+r+(w-2*r)*i/(len(widths)-1)
-            step = (h-2*r)/max(1,max(counts)-1)
-            columns.append([(px,y+h/2+(j-(n-1)/2)*step) for j in range(n)])
+            t = r+(along-2*r)*i/(len(widths)-1)
+            step = (across-2*r)/max(1,max(counts)-1)
+            positions=[across/2+(j-(n-1)/2)*step for j in range(n)]
+            columns.append([(x+p,y+t) if vertical else (x+t,y+p) for p in positions])
         for a,b in zip(columns,columns[1:]):
             c.paths([[p,q] for p in a for q in b],"none",mix(color,WHITE,.44),1.35,False)
         for i,col in enumerate(columns):

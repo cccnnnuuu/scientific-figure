@@ -17,10 +17,10 @@ DEFAULT = HOME / '科研绘图案例.html'
 LEGACY = HOME / '科研图件选型图谱.html'
 CATALOG = b'<script type="application/json" id="catalog">'
 PREVIEW = b'<script type="application/octet-stream" id="preview-'
-# Pin the supplied 340 WebP blocks and the corresponding original-image IDs.
+# Pin the supplied WebP blocks and the corresponding original-image IDs.
 # Changes to templates, captions and notes do not require regenerating images.
-PAYLOAD_SHA256 = '6b559bd34f2d1eeeac5773e284a65dbfb0a5c9eebc52415edb96048ad477519c'
-SOURCES_SHA256 = 'f747294d0fc7393e766f3e0db38e0f3411c692ee96ccc5146ef0a42bdfd144a6'
+PAYLOAD_SHA256 = '9a759c4436a3dd2b4bad115998df96d9cb167c79699639799f907835c1df6373'
+SOURCES_SHA256 = '5f2ed40bb1222b86c120a1babc5af891e1e70015fe167a23998b6ba5273fd92e'
 
 
 
@@ -46,7 +46,7 @@ def catalog(output=DEFAULT, library=None, papers=None):
             seen.add(ident)
             row = {k:case[k] for k in ('id','name','category','scope','journal','pdf','page',
                     'fig','layout','tags','colors','note','ratio','width','height','role','model','domain',
-                    'paper','edition','doi','arxiv','proceedings','aliases','related') if k in case}
+                    'paper','batch','edition','doi','arxiv','proceedings','aliases','related') if k in case}
             if (not math.isfinite(row['ratio']) or row['ratio']<=0 or
                     any(not re.fullmatch('#[a-fA-F0-9]{6}',s) for s in row['colors'])):
                 raise ValueError('Invalid aspect ratio or palette for '+ident)
@@ -54,10 +54,11 @@ def catalog(output=DEFAULT, library=None, papers=None):
             source = local_file(library,row['path'],output) if verified_image(library,case) else None
             if source:
                 row['src']=source
-            if case['pdf'].lower().endswith('.pdf') and str(case['page']).isdigit():
+            first_page=str(case['page']).split('–',1)[0]
+            if case['pdf'].lower().endswith('.pdf') and first_page.isdigit():
                 pdf = local_file(papers,case['pdf'],output)
                 if pdf:
-                    row['links']['本地 PDF'] = pdf+'#page='+str(case['page'])
+                    row['links']['本地 PDF'] = pdf+'#page='+first_page
             rows.append(row)
     if not rows:
         raise ValueError('Empty catalog')
@@ -101,7 +102,7 @@ def preview_blocks(rows, path):
     end=raw.find(CATALOG,begin)
     payload=memoryview(raw)[begin:end]
     if begin<0 or end<0 or sha256(payload).hexdigest()!=PAYLOAD_SHA256:
-        raise ValueError('Missing or changed 340-image block. Restore the full '+path.name+' from Git.')
+        raise ValueError('Missing or changed WebP preview block. Restore the full '+path.name+' from Git.')
     # A memoryview avoids copying the large base64 strings during matching.
     blocks={}
     pos=begin
@@ -138,7 +139,7 @@ def redirect():
     # Preserve deep links, including old panel numbers and #import.
     return f"""<!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><title>科研选型图谱</title>
-<a href="{DEFAULT.name}">打开科研绘图案例 · 340 幅整图预览</a>
+<a href="{DEFAULT.name}">打开科研绘图案例 · 1137 幅整图预览</a>
 <script>location.replace("{DEFAULT.name}"+location.search+location.hash)</script>
 </html>
 """

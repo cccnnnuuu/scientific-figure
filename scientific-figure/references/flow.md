@@ -1,6 +1,6 @@
 # 流程定义与命令
 
-使用 Python 3.10 以上版本。需要 python-pptx、lxml、reportlab、Pillow。PNG 可通过 PATH 中的 pdftoppm 或 PyMuPDF 渲染。Windows 优先采用微软雅黑、Arial 或 Times New Roman。其他环境可设置 FLOW_FONT 和 FLOW_FONT_BOLD 为覆盖所需字符的 TrueType 字体路径。
+使用 Python 3.10 以上版本。需要 python-pptx、XlsxWriter、lxml、reportlab、Pillow。PNG 可通过 PATH 中的 pdftoppm 或 PyMuPDF 渲染。Windows 优先采用微软雅黑、Arial 或 Times New Roman。其他环境可设置 FLOW_FONT 和 FLOW_FONT_BOLD 为覆盖所需字符的 TrueType 字体路径。
 
 在技能根目录执行，输入路径可换成任务中 flow.json 的完整路径。导出文件全部以 flow 为文件名，任务目录中应保留 JSON 和图件。不要将导出目录指向已有手改稿的文件夹。
 
@@ -8,6 +8,38 @@
 python scripts/render.py work/flow.json --out work/draft
 python scripts/render.py work/flow.json --theme indigo --out work/indigo
 ```
+
+## 原生图表和汇报页
+
+用带 `chart` 数据的节点生成原生折线、散点或柱形图。执行 `python scripts/render.py assets/native_charts.json --out work/native --strict` 可试绘三张合成图。准备粘贴到已有汇报时追加 `--pptx-like 汇报.pptx`，或指定 `--pptx-size wide`。两种选项互斥。详见 [字段、工作簿与粘贴测试](native_charts.md)。
+
+## 先核对字体和文字尺寸
+
+在技能目录运行下列命令，只检查输入，不生成图件。第二条在预检通过后才导出。
+
+```sh
+python scripts/render.py work/flow.json --check-only --strict
+python scripts/render.py work/flow.json --out work/checked --strict
+```
+
+- 默认导出前根据 PDF 实际选用的字体逐行测量。超过文本框 1 个画布像素时报告节点 ID、行号、实测宽度、可用宽度和可行的换行位置。保留原文、字号和坐标。高度根据行数和 1.2 倍字号的行距估计。多行建议同时提示需要增加的高度。
+- 默认遇到越界给出警告并继续导出。`--strict` 会在写入前停止并返回状态码 2。`--check-only` 单独使用时保留默认警告模式，配合 `--strict` 可用于自动测试。使用 `publish.py --strict` 也会先核查原始布局。
+- 例如 22 px Arial 的英文 “Regional flash drought events” 约宽 291 px。原框宽 140 px、高 60 px 时，三行约需 75 px 高。也可以把宽度增至 160 px，保留 60 px 高，在 JSON 中写 `"text":"Regional flash\ndrought events"`，再按实际字体复检。
+- 只有确认需要让标签伸出其定位框时，才在该节点中设置 `"allow_text_overflow": true`。这只略过该节点的框内宽高检查，缺字、无效字体、画布和交叠检查不受此项影响。旋转、特殊形状、PPT 和浏览器字体替换的实际效果仍需看图确认。
+
+### 在 Linux 或 macOS 使用字体文件
+
+选择含 TrueType 轮廓和所用字符的字体。把命令中的路径换成实际安装路径。中英文和符号均需字形覆盖，常规和粗体分别配置。
+
+```sh
+export FLOW_FONT="/path/to/regular.ttf"
+export FLOW_FONT_BOLD="/path/to/bold.ttf"
+python scripts/render.py ../examples/mixed_text.json --check-only --strict
+```
+
+使用字体集合时可另设 `FLOW_FONT_INDEX` 和 `FLOW_FONT_BOLD_INDEX`，索引从 0 开始，默认均为 0。两个变量分别对应常规和粗体指定的文件。若两种字重来自同一集合，把两个文件变量指向同一路径，再按实际字库设置各自的索引。普通单字体文件使用 0。
+
+文件后缀不能判断轮廓。预检会读取实际选中的字库。CFF 或 CFF2 轮廓无法由当前 ReportLab TrueType 导出器嵌入时，请换用含 `glyf` 轮廓的字体或集合中的兼容字库。对于缺字，按提示的节点、文件和 Unicode 码位检查字形。字体错误在默认和严格模式下都会阻止导出。无需修改字体扩展名。
 
 ## 示例
 
@@ -49,6 +81,6 @@ python scripts/render.py work/flow.json --theme indigo --out work/indigo
 {"id":"observations","kind":"path","x":16,"y":16,"w":148,"h":68,"parts":[[[20,72],[60,25],[91,51]],[[108,20],[160,80]]],"stroke":"@data","lw":2,"fill":"none","closed":false}
 ```
 
-PPT 使用原生自由曲线，SVG 逐段输出多边形或折线。draw.io 将每个 path 存为独立的自定义形状（stencil），支持调色与缩放。需要逐点修改时，优先使用基础图元或修改源坐标后重绘。复杂路径宜按语义或色层分组，文字、坐标轴、比例尺和标注单独保留。源数据与图元不自动联动。
+未绑定数据的 path 在 PPT 中使用原生自由曲线，SVG 逐段输出多边形或折线。draw.io 将每个 path 存为独立的自定义形状（stencil），支持调色与缩放。需要逐点修改时，优先使用基础图元或修改源坐标后重绘。复杂路径宜按语义或色层分组，文字、坐标轴、比例尺和标注单独保留。这些静态路径的节点坐标与数据表不联动。
 
 主题只作用于 `@键` 色值，对数据分级单独定义色标。可使用 lake、indigo、mono 或新增的 estuary、orchid、mineral、clay。对照资料见 [设计方法](design.md)。

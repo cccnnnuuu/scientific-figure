@@ -44,7 +44,7 @@ def inspect():
         src_hashes.update(c['sha256'] for c in records)
     try:
         verify_package(rows)
-        print('Verified 340 embedded WebP previews, catalog, page template and compatibility link.')
+        print(f'Verified {len(rows)} embedded WebP previews, catalog, page template and compatibility link.')
     except (OSError,ValueError) as exc:
         issues.append('Offline atlas: '+str(exc))
     for row in rows:

@@ -1,0 +1,12 @@
+{
+  "name": "Mixed-language font check",
+  "width": 880,
+  "height": 212,
+  "font": "Microsoft YaHei",
+  "nodes": [
+    {"id": "heading", "kind": "text", "x": 24, "y": 15, "w": 832, "h": 48, "text": "字体检测  /  Font check     ≥  ≤  °  ²", "size": 28, "bold": true, "align": "left"},
+    {"id": "regular", "kind": "rect", "x": 24, "y": 78, "w": 390, "h": 106, "text": "常规  /  Regular\n0° ≤ θ ≤ 90°    A ≥ 1 km²", "size": 22, "fill": "@pale", "stroke": "@data"},
+    {"id": "bold", "kind": "rect", "x": 466, "y": 78, "w": 390, "h": 106, "text": "粗体  /  Bold\n0° ≤ θ ≤ 90°    A ≥ 1 km²", "size": 22, "bold": true, "fill": "@mint", "stroke": "@model"}
+  ],
+  "edges": []
+}

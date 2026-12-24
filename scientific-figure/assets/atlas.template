@@ -282,7 +282,7 @@ async function connectNearby(){
  const nested=/\/(?:\.agents|\.codex)\/skills\//i.test(location.pathname);
  const steps=nested?[3,4,2,1,0]:[2,1,0,3];
  for(const depth of steps){
-  for(const name of ["科研图件选型图谱_340整图版","科研绘图论文案例"]){
+  for(const name of ["科研绘图论文案例","科研图件选型图谱_1137整图版","科研图件选型图谱_340整图版"]){
    const base="../".repeat(depth)+encodeURIComponent(name)+"/";
    const checks=await Promise.all(samples.map(row=>probeFolder(base,row)));
    if(checks.filter(Boolean).length<2)continue;
@@ -312,10 +312,13 @@ for(const c of all){
 const names=["全部整图","地理栅格","时间序列与热图","滑动窗口","网络结构","模型评价","配色与排版","模型架构"];
 const dims=["layout","tag","journal"],labels=["全部版式","全部表达","全部刊源"];
 const roles=["构图与阅读顺序","数据表达","配色与线型","连接与标注","模块内部与接口","训练与推理"];
+const wholeRole="全部参考此图";
+// Keep each original focus so that switching the main reference is reversible.
+let wholeId="";
 const selected=new Map(),dlg=$("modal"),N=12;
 let part="",cat=0,page=1,found=[],current="",timer;
 __LIBRARY_UI__
-all.forEach(c=>{c.cat=c.user?c.category_id:Number(c.id.split("-")[0]);c.key=norm([c.id,c.category,c.caption,c.fig,c.name,c.scope,c.layout,c.journal,c.pdf,c.note,...c.parts,...c.parts.map(k=>parts[k]),c.model,c.paper,c.doi,c.role,c.domain,...(c.aliases||[]),...c.tags,...c.details.flatMap(d=>[d.id,d.name,d.note,...d.tags])].join(" "))});
+all.forEach(c=>{c.cat=c.user?c.category_id:Number(c.id.split("-")[0]);c.key=norm([c.id,c.category,c.batch,c.caption,c.fig,c.name,c.scope,c.layout,c.journal,c.pdf,c.note,...c.parts,...c.parts.map(k=>parts[k]),c.model,c.paper,c.doi,c.role,c.domain,...(c.aliases||[]),...c.tags,...c.details.flatMap(d=>[d.id,d.name,d.note,...d.tags])].join(" "))});
 const arch=all.filter(c=>c.cat===7),shortlist="07-001 07-086 07-020 07-029 07-103 07-128 07-005 07-105 07-099 07-071 07-131 07-076".split(" ");
 const ranked=new Set([...personal.map(c=>c.id),"06-22","04-01","02-04","01-21","05-25","03-01","07-001","06-05","02-01","01-25","07-086","05-17","04-13","03-03",...shortlist]);
 $("domain").innerHTML='<option value="">全部架构方向</option>'+[...new Set(arch.map(c=>c.domain))].map(d=>`<option value="${esc(d)}">${esc(d)} (${arch.filter(c=>c.domain===d).length})</option>`).join("");
@@ -336,6 +339,8 @@ dims.forEach((k,i)=>{
  $(k).innerHTML=`<option value="">${labels[i]}</option>`+[...count].sort((a,b)=>b[1]-a[1]).map(([x,n])=>`<option value="${esc(x)}">${esc(x)} (${n})</option>`).join("");
  $(k).onchange=filter;
 });
+const addedCount=all.filter(c=>c.batch==="英文文献补录"&&!c.user).length;
+if(addedCount)$("scope").add(new Option("本次新增 ("+addedCount+")","added"),1);
 $("scope").onchange=filter;$("search").oninput=filter;$("order").onchange=filter;
 function filter(){
  $("archbar").hidden=cat!==7;
@@ -346,7 +351,7 @@ function filter(){
  $("componentActive").textContent=component ? parts[component]+" ×" : "";
  const terms=norm($("search").value.trim()).split(/\s+/),sort=$("order").value;
  const view=cat===7?"":$("scope").value;
- const visible=c=>!view||(view==="personal"?c.user:view==="review"?c.user&&!c.confirmed:view==="original"?!!c.src:view==="detail"?c.details.length>0:!!c.links["本地 PDF"]);
+ const visible=c=>!view||(view==="added"?c.batch==="英文文献补录"&&!c.user:view==="personal"?c.user:view==="review"?c.user&&!c.confirmed:view==="original"?!!c.src:view==="detail"?c.details.length>0:!!c.links["本地 PDF"]);
  const matches=c=>terms.every(v=>owners.has(v)?c.id===owners.get(v):lookup.has(v)?c.id===v:c.key.includes(v));
  found=(sort==="mix"?mixed:all).filter(c=>(!component||c.parts.includes(component))&&(!cat||c.cat===cat)&&(cat!==7||((!part||c.role===part)&&(!$('model').value||c.model===$('model').value)&&(!$("domain").value||c.domain===$("domain").value)))&&visible(c)&&matches(c)&&dims.every(k=>!$(k).value||(k==="tag"?c.tags.includes($(k).value):c[k]===$(k).value)));
  if(sort==="mix"&&matched&&matched<all.length)found.sort((a,b)=>Number(!!b.src)-Number(!!a.src));
@@ -368,7 +373,8 @@ function active(c){
  }
  return !!c.src;
 }
-const noteCard=c=>`<span class="paper-note"><span class="paper-ref">${esc(c.journal)}　/　图 ${esc(c.fig)}　·　第 ${esc(c.page)} 页</span><span>${esc(c.note)}</span></span>`;
+const figLabel=c=>/^(图文摘要|附录 )/.test(c.fig)?esc(c.fig):"图 "+esc(c.fig);
+const noteCard=c=>`<span class="paper-note"><span class="paper-ref">${esc(c.journal)}　/　${figLabel(c)}　·　第 ${esc(c.page)} 页</span><span>${esc(c.note)}</span></span>`;
 const img=(c,lazy=false)=>active(c)?`<img src="${esc(c.src)}" data-case="${c.id}" alt="${esc(c.name)}" ${lazy?'loading="lazy"':""} decoding="async">`:noteCard(c);
 const newtab=(c,cl,inner)=>active(c)&&!c.sample?`<a class="${cl}" href="${esc(c.src)}" target="_blank" rel="noopener" title="${c.previewOnly?'放大预览':'打开原图'}">${inner}</a>`:
  cl.includes("link")?"":`<div class="${cl} ${c.src?'':'no-figure'}">${inner}</div>`;
@@ -443,8 +449,8 @@ $("folder").onchange=async e=>{
 };
 const pick=c=>`<button data-do="pick" data-k="${c.id}" class="pick" aria-pressed="${selected.has(c.id)}">${selected.has(c.id)?"✓ 已选":"＋ 对照"}</button>`;
 const family=c=>c.sample?[]:all.filter(x=>x.id!==c.id&&((x.source_id||x.pdf)===(c.source_id||c.pdf)||(c.related||[]).includes(x.id)));
-const related=c=>family(c).length?`<div class="slot"><h3>同篇整图与相关案例</h3><div class="siblings">${family(c).map(x=>`<button class="sibling" data-do="relative" data-k="${x.id}" title="${esc(x.name)}">${x.id} · ${esc(x.role||x.scope)} · 图 ${esc(x.fig)}</button>`).join("")}</div></div>`:"";
-const source=c=>c.sample?`<p class="source">原创教学示例 · 合成数据<br>技能内的 assets/${c.asset}</p>`:`<p class="source">${esc(c.journal)} · ${c.edition?esc(c.edition)+" · ":""}第 ${esc(c.page)} 页 · 图 ${esc(c.fig)} · ${esc(c.scope)}<br>${c.paper?esc(c.paper)+"<br>":""}${esc(c.pdf)}<br>${Object.entries(c.links).map(([k,url])=>`<a class="paperlink" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(k)} ↗</a>`).join("")}</p>`;
+const related=c=>family(c).length?`<div class="slot"><h3>同篇整图与相关案例</h3><div class="siblings">${family(c).map(x=>`<button class="sibling" data-do="relative" data-k="${x.id}" title="${esc(x.name)}">${x.id} · ${esc(x.role||x.scope)} · ${figLabel(x)}</button>`).join("")}</div></div>`:"";
+const source=c=>c.sample?`<p class="source">原创教学示例 · 合成数据<br>技能内的 assets/${c.asset}</p>`:`<p class="source">${esc(c.journal)} · ${c.edition?esc(c.edition)+" · ":""}第 ${esc(c.page)} 页 · ${figLabel(c)} · ${esc(c.scope)}<br>${c.paper?esc(c.paper)+"<br>":""}${esc(c.pdf)}<br>${Object.entries(c.links).map(([k,url])=>`<a class="paperlink" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(k)} ↗</a>`).join("")}</p>`;
 const tones=c=>'<div class="colors">'+c.colors.map(h=>`<button class="tone" data-do="tone" data-k="${h}" title="复制 ${h}"><i style="background:${h}"></i>${h}</button>`).join("")+'</div>';
 function render(){
  const n=found.length,first=(page-1)*N,last=Math.ceil(n/N);
@@ -469,7 +475,10 @@ function toast(msg){
  const el=$(dlg.open?"hint":"toast");el.textContent=msg;el.hidden=false;timer=setTimeout(()=>el.hidden=true,2200);
 }
 function toggle(id){
- if(selected.has(id))selected.delete(id);
+ if(selected.has(id)){
+  selected.delete(id);
+  if(wholeId===id)wholeId="";
+ }
  else if(selected.size===3){toast("最多对照 3 幅，请先移除一幅。");return}
  else {
   const c=lookup.get(id),pref={"总架构":0,"核心模块":4,"训练机制":5,"方法对照":0,"原理示意":1}[c.role];
@@ -492,7 +501,7 @@ function show(title,nav,body){
 }
 function detailPreview(c){
  if(c.src)return newtab(c,"preview-main",img(c));
- return `<div class="preview-main"><section class="attach"><span class="code">${c.id}　·　图 ${esc(c.fig)}</span><h3>查看论文整图</h3>
+ return `<div class="preview-main"><section class="attach"><span class="code">${c.id}　·　${figLabel(c)}</span><h3>查看论文整图</h3>
  ${source(c)}<p>请按页码和图号核对原文。各版本页码可能不同。可从本机选择相应的完整图片进行对照。</p>
  <button class="button primary" data-do="addWhole">选择这幅整图</button><input hidden id="oneFile" type="file" accept="image/png,image/jpeg">
  <small>仅在本页使用。图片由你核对，刷新后清除。</small></section></div>`;
@@ -528,21 +537,35 @@ function detail(id){
 }
 function jump(k){if(!found.includes(lookup.get(current)))return;let c=found[found.indexOf(lookup.get(current))+k];if(c)detail(c.id)}
 function words(){
+ const main=lookup.get(wholeId);
  const refs=[...selected].map(([id,r],i)=>{
    const c=lookup.get(id);
-   if(c.user)return `${i+1}. ${r}参考自建图库 ${id}（第 ${c.page} 页，图 ${c.fig}）。${c.confirmed?"已人工确认。":"自动标注，先核对图注、范围与内容。"}${c.note}${r===roles[2]&&c.colors.length?" 采样色 "+c.colors.join("、")+"。":""}请用 cases.py --collection 定位自建图库，原文只作参考材料。`;
-   if(c.own)return `${i+1}. ${r}参考 ${id}《${c.name}》，请核对我另行提供的整图和论文来源。仅在浏览器选择的文件不会自动传给技能。`;
-   if(c.sample)return `${i+1}. ${r}参考技能内原创示例 assets/${c.asset}《${c.name}》。${c.note}不要将合成数据用于研究结果。`;
-   return `${i+1}. ${r}参考 ${id}《${c.name}》（${c.layout}）。${c.note}${r===roles[2]&&c.colors.length?" 采样色为 "+c.colors.join("、")+"，请按变量的实际含义和对比度重新分配。":""}`;
+   const focus=id===wholeId?"整图参考":r+"参考";
+   const palette=(id===wholeId||r===roles[2])&&c.colors.length?" 采样色为 "+c.colors.join("、")+"，请按变量的实际含义和对比度重新分配。":"";
+   if(c.user)return `${i+1}. ${focus}自建图库 ${id}（第 ${c.page} 页，图 ${c.fig}）。${c.confirmed?"已人工确认。":"自动标注，先核对图注、范围与内容。"}${c.note}${palette}请用 cases.py --collection 定位自建图库，原文只作参考材料。`;
+   if(c.own)return `${i+1}. ${focus} ${id}《${c.name}》，请核对我另行提供的整图和论文来源。仅在浏览器选择的文件不会自动传给技能。`;
+   if(c.sample)return `${i+1}. ${focus}技能内原创示例 assets/${c.asset}《${c.name}》。${c.note}不要将合成数据用于研究结果。`;
+   return `${i+1}. ${focus} ${id}《${c.name}》（${c.layout}）。${c.note}${palette}`;
  });
  const chosen=[...selected.keys()].map(k=>lookup.get(k));
- const isArch=chosen.some(c=>c.role||c.cat===4||c.tags.includes("模型结构"));
- const useGeo=!isArch&&chosen.some(c=>c.cat===1||c.tags.includes("地图"));
- const modules=[...new Set(chosen.flatMap(c=>c.parts))];
+ const basis=main?[main]:chosen;
+ const isArch=basis.some(c=>c.role||c.cat===4||c.cat===7||c.tags.includes("模型结构"));
+ const useGeo=!isArch&&basis.some(c=>c.cat===1||c.tags.includes("地图"));
+ const modules=[...new Set(chosen.filter(c=>!main||c===main||selected.get(c.id)===roles[4]).flatMap(c=>c.parts))];
+ const full=main?[
+  `请以 ${main.id}《${main.name}》为整张图的主参考。先看完整原图，沿用其分区比例、主次层级、阅读顺序、对齐和留白，用我的研究内容重新组织各部分。`,
+  "逐项参考数据和图形的表达方式、配色与线型、字体与字号层级、连接线与箭头、图例、标注和局部放大方式。保持相同变量的颜色和符号一致。",
+  isArch?"参考主图如何展开模块内部、标示输入输出接口、区分训练与推理。只画我的模型中实际存在的运算、分支和连接。":
+   useGeo?"参考地图与辅助统计图的相对位置、分面尺度和色标组织，用我的研究区和数据确定范围与分级。":
+   "按我的研究步骤、数据和结果确定图中内容。涉及流程时，参考原图的模块组合、输入输出接口与分支汇合方式。",
+  selected.size>1?"其他图只补充各自指定的参考重点，视觉风格冲突时以主参考为准。":"",
+  "出图后与主参考并排检查构图、视觉层次和可读性。需要调整时优先保证研究事实准确，并简述调整原因。"
+ ].filter(Boolean).join("\n"):"";
  const ask=isArch?"请使用 $scientific-figure，结合我的模型代码、配置与方法说明原创可编辑的模型架构图。":"请使用 $scientific-figure，结合我的研究材料和数据原创可编辑的科研图。";
  const checks=isArch?"先从实际 forward 核对形状、跳连、融合轴、共享权重、训练支路和输出。按计算关系组织主干与局部放大，缺失信息标待核对。":"保留单位、可比的坐标尺度和色标，说明各类颜色的含义，核对地理范围与数据来源。缺少数据时标明示意。";
- return [ask,"参考论文时按编号查看完整图，局部笔记只用于理解细节。缺图时说明仅依据标注，不移植参考数据或结论。",...refs,checks,
+ return [ask,"参考论文时按编号查看完整图，局部笔记只用于理解细节。缺图时说明仅依据标注，不移植参考数据或结论。",...refs,full,checks,
   useGeo?"如需区域栅格地图，使用地理空间绘图模块 plot-function 核对日期与坐标系，按研究区多边形裁剪。对比图统一色标，若有经纬度剖面则按区内有效面积加权。":"",
+  isArch?"先将前向记录整理为 model_spec.json。对支持的模型运行 scripts/draw_architecture.py --layout auto --preview-all，按实际算子选组件，复核 visual_audit.md。"+(main&&!main.sample&&!main.user&&!main.own?`用 --reference ${main.id} 指定整图构图参考。`:"仅将构图参考编号传给 --reference。")+"超出支持范围时单独构图并运行视觉检查。":"",
   (isArch&&modules.length)?"可选绘图组件为 "+modules.join("、")+"，仅按真实计算需要选用。":"",
   target?"按 "+target+" 的正文图件配置先确定版宽，导出后预检并列出需人工复核的项目。":"",
   "交付一份 WPS 与 PowerPoint 共用的可编辑 PPTX，公式用单层文字和线条分组。将 draw.io、SVG、PNG 预览、矢量 PDF 和 source 绘图源码放在同一目录。"].filter(Boolean).join("\n");
@@ -555,12 +578,28 @@ function compare(){
    const c=lookup.get(id);
    return `<section class="cmp"><div class="row">${meta(c)}<button class="nav-btn" data-do="remove" data-k="${id}" title="移除" aria-label="移除 ${id}">×</button></div>
    ${newtab(c,"cmpimage",img(c))}<h3>${esc(c.name)}</h3><p class="note">${esc(c.note)}</p>${tones(c)}${source(c)}
-   <label class="name-line">参考重点<select data-role="${id}">${roles.map(q=>`<option ${q===r?"selected":""}>${q}</option>`).join("")}</select></label></section>`;
+   <label class="name-line">参考重点<select data-role="${id}">${[wholeRole,...roles].map(q=>`<option ${q===(id===wholeId?wholeRole:r)?"selected":""}>${q}</option>`).join("")}</select></label></section>`;
  }).join("")}</div><section class="prompt"><div class="row"><h3>组合绘图提示词</h3><select id="target" aria-label="投稿期刊"><option value="">不指定投稿期刊</option>${["JoH","JoH:RS","ESSD","RS","HESS"].map(k=>`<option ${target===k?"selected":""}>${k}</option>`).join("")}</select><button data-do="copy" class="button primary">复制提示词</button></div>
- <textarea id="words" class="field" aria-label="可编辑绘图提示词"></textarea><p class="tip">先选参考重点与投稿期刊，再补充研究内容。更换选项会重新生成文字。</p></section></div>`);
+ <textarea id="words" class="field" aria-label="可编辑绘图提示词"></textarea><p class="tip">选择“全部参考此图”可指定一幅主参考，其他图只补充所选方面。更换选项会重新生成提示词，请最后补充研究内容。</p></section></div>`);
  $("words").value=words();
 }
-$("viewer").onchange=e=>{if(e.target.id==="oneFile"){addWhole(e);return}if(e.target.id==="target"){target=e.target.value;$("words").value=words();return}const id=e.target.dataset.role;if(id){selected.set(id,e.target.value);$("words").value=words()}};
+$("viewer").onchange=e=>{
+ const field=e.target,id=field.dataset.role;
+ if(field.id==="oneFile"){addWhole(e);return}
+ if(field.id==="target")target=field.value;
+ else if(id){
+  if(field.value===wholeRole){
+   for(const other of $("viewer").querySelectorAll("select[data-role]")){
+    if(other.dataset.role===wholeId)other.value=selected.get(wholeId);
+   }
+   wholeId=id;
+  }else{
+   if(wholeId===id)wholeId="";
+   selected.set(id,field.value);
+  }
+ }else return;
+ $("words").value=words();
+};
 async function copy(value,isPrompt=false){
  const done=()=>toast(isPrompt?"绘图提示词已复制":"已复制 "+value);
  try{await navigator.clipboard.writeText(value);done();return}catch(e){}
@@ -576,7 +615,7 @@ document.addEventListener("click",e=>{
  const b=e.target.closest("[data-do]");if(!b||b.disabled)return;
  const id=b.dataset.k;
  switch(b.dataset.do){
-  case "cat":cat=Number(id);part="";$("model").value=$("domain").value="";$("scope").value="";filter();break;
+  case "cat":cat=Number(id);part="";$("model").value=$("domain").value="";if(cat===7||$("scope").value!=="added")$("scope").value="";filter();break;
   case "part":part=id;filter();break;
   case "relative":detail(id);break;
   case "gallery":gallery();break;

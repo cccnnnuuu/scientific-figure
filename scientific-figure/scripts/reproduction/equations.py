@@ -45,7 +45,8 @@ def _combine(*children):
 
 @lru_cache(maxsize=12)
 def _face(font_name):
-    return ImageFont.truetype(str(pdfmetrics.getFont(font_name).face.filename), 512)
+    font = pdfmetrics.getFont(font_name)
+    return ImageFont.truetype(str(font.face.filename), 512, index=getattr(font, "flow_index", 0))
 
 
 def _text(text, size, italic):

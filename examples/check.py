@@ -37,17 +37,42 @@ with TemporaryDirectory(prefix='scientific-figure-') as tmp:
     subprocess.run([sys.executable,'-B','-X','utf8','-m','unittest','discover',
                     '-s',str(scripts),'-p','test_*.py'],check=True,env=test_env)
     run(root/'examples'/'reproduction_demo.py','--out',work/'reproduction')
-    # The demo exercises the Python API. Check the CLI independently without any format flags.
+    # The demo exercises the Python API. Test default grouped formulas on a fitted slide as well.
     cli=work/'cli'
-    run('reproduce.py','build',work/'reproduction'/'source'/'layout.json','--out',cli)
+    run('reproduce.py','build',work/'reproduction'/'source'/'layout.json','--out',cli,
+        '--pptx-size','wide','--pptx-margin','2')
     objects=json.loads((cli/'review'/'objects.json').read_text(encoding='utf8'))
     require(objects['grouped_math']==['maximum','ratio'] and not objects['native_math'],
             'Default CLI output must use editable formula groups')
     run('architecture_gallery.py','--output',work/'gallery.json')
     run('render.py',work/'gallery.json','--out',work/'gallery')
     run('render.py', layout, '--out', work/'diagram')
+    # Native charts, separate editable workbooks and scaled axes on a real target page.
+    run('render.py',scripts.parent/'assets'/'native_charts.json','--out',work/'native',
+        '--strict','--pptx-like',work/'diagram'/'flow.pptx')
+    with ZipFile(work/'native'/'flow.pptx') as deck:
+        require(len([p for p in deck.namelist() if p.endswith('.xlsx')])==3,
+                'Missing native Excel data')
+        require(len([p for p in deck.namelist() if p.startswith('ppt/charts/chart')
+                     and p.endswith('.xml')])==3,'Missing editable charts')
+    # Full automatic architecture export, including two alternate previews.
+    sys.path.insert(0, str(scripts))
+    from test_auto_layout import example
+    spec = work/'model_spec.json'
+    spec.write_text(json.dumps(example()),encoding='utf8')
+    auto = work/'auto'
+    run('draw_architecture.py',spec,'--out',auto,'--preview-all','--journal','JoH',
+        '--pptx-like',cli/'figure.pptx')
+    from ppt_fit import page_size
+    for f in [cli/'figure.pptx',auto/'architecture.pptx']:
+        require(page_size(f)==(1280,720),f'Wrong destination size: {f}')
+    report = json.loads((auto/'visual_audit.json').read_text(encoding='utf8'))
+    require(report['metrics']['flow_missing']==0,'Model connections missing after journal fit')
+    require(len(list((auto/'source'/'candidates').glob('*/preview.png')))==3,
+            'Expected previews of all three layouts')
     for ext in ('pptx','drawio','svg','pdf','png'):
-        for group,stem in [('diagram','flow'),('gallery','flow'),('reproduction','figure'),('cli','figure')]:
+        for group,stem in [('diagram','flow'),('gallery','flow'),('reproduction','figure'),
+                           ('cli','figure'),('auto','architecture'),('native','flow')]:
             output = work/group/(stem+'.' + ext)
             require(output.is_file() and output.stat().st_size>0, f'Missing {output.name}')
             if ext=='pptx':

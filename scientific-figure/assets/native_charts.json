@@ -1,0 +1,200 @@
+{
+  "name": "原生图表演示（合成数据）",
+  "width": 1392,
+  "height": 536,
+  "pptx": {
+    "preset": "wide",
+    "margin_mm": 3
+  },
+  "font": "Microsoft YaHei",
+  "nodes": [
+    {
+      "id": "note",
+      "kind": "text",
+      "text": "原生图表演示（合成数据）",
+      "x": 22,
+      "y": 8,
+      "w": 1350,
+      "h": 46,
+      "size": 26,
+      "color": "#163349",
+      "bold": true
+    },
+    {
+      "id": "months",
+      "kind": "chart",
+      "x": 8,
+      "y": 65,
+      "w": 495,
+      "h": 455,
+      "chart": {
+        "type": "line",
+        "title": "2021.06",
+        "unit": "mm",
+        "summary": "highlight",
+        "categories": [
+          "2021-01-01",
+          "2021-02-01",
+          "2021-03-01",
+          "2021-04-01",
+          "2021-05-01",
+          "2021-06-01",
+          "2021-07-01",
+          "2021-08-01",
+          "2021-09-01",
+          "2021-10-01",
+          "2021-11-01",
+          "2021-12-01"
+        ],
+        "date_axis": true,
+        "x_axis": {
+          "format": "mm",
+          "step": 2,
+          "time_unit": "months",
+          "title": "2021（月份）"
+        },
+        "y_axis": {
+          "min": -25,
+          "max": 25,
+          "step": 10,
+          "title": "月距平 (mm)"
+        },
+        "series": [
+          {
+            "name": "月距平 (mm)",
+            "values": [
+              -12,
+              -8,
+              -3,
+              null,
+              10,
+              19,
+              12,
+              15,
+              6,
+              1,
+              -16,
+              -20
+            ],
+            "color": "#276A9D",
+            "lw": 2.8,
+            "marker": "circle",
+            "highlight": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "pairs",
+      "kind": "chart",
+      "x": 507,
+      "y": 65,
+      "w": 437,
+      "h": 455,
+      "chart": {
+        "type": "scatter",
+        "title": "参考值与估计值",
+        "identity": true,
+        "x_axis": {
+          "min": 0,
+          "max": 50,
+          "step": 10,
+          "title": "参考值 (mm)"
+        },
+        "y_axis": {
+          "min": 0,
+          "max": 50,
+          "step": 10,
+          "title": "估计值 (mm)"
+        },
+        "series": [
+          {
+            "name": "估计值 (mm)",
+            "x_values": [
+              5,
+              7,
+              13,
+              18,
+              21,
+              24,
+              26,
+              27,
+              29,
+              33,
+              36,
+              38,
+              41,
+              42,
+              46
+            ],
+            "values": [
+              7,
+              6,
+              17,
+              20,
+              22,
+              19,
+              21,
+              27,
+              24,
+              36,
+              35,
+              40,
+              44,
+              41,
+              46
+            ],
+            "marker_size": 8,
+            "color": "#007966"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bars",
+      "kind": "chart",
+      "x": 950,
+      "y": 65,
+      "w": 434,
+      "h": 455,
+      "chart": {
+        "type": "column",
+        "title": "分组月降水量",
+        "categories": [
+          "4 月",
+          "5 月",
+          "6 月",
+          "7 月"
+        ],
+        "y_axis": {
+          "min": 0,
+          "max": 120,
+          "step": 30,
+          "title": "降水量 (mm)"
+        },
+        "series": [
+          {
+            "name": "甲站",
+            "values": [
+              12,
+              22,
+              53,
+              93
+            ]
+          },
+          {
+            "name": "乙站",
+            "values": [
+              18,
+              33,
+              67,
+              83
+            ],
+            "color": "#DE873C"
+          }
+        ]
+      }
+    }
+  ],
+  "edges": []
+}

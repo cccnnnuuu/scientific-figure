@@ -76,8 +76,9 @@ def resize(spec):
     return factor
 
 
-def build(layout,out,name='figure',force=False,ppt_math=DEFAULT_PPT_MATH):
+def build(layout,out,name='figure',force=False,ppt_math=DEFAULT_PPT_MATH,*,page=None):
     import render
+    import ppt_fit
     from reproduction import equations
     if ppt_math not in ('office','group'):
         raise ValueError('Choose office or group for PowerPoint equations')
@@ -111,12 +112,17 @@ def build(layout,out,name='figure',force=False,ppt_math=DEFAULT_PPT_MATH):
         formula_ids=[n['id'] for n in spec['nodes'] if n['kind']=='formula']
         record['source_rgb_sha256']=digest(image)
         record['layout_to_page']=resize(spec)
+        if page is not None:
+            ppt_fit.cli_page(spec,page)
+            if spec.get('pptx'):
+                record['pptx']=spec['pptx']
         if formula_ids:
             expanded=equations.expand(spec)
         else:
             expanded=deepcopy(spec)
         save(src/'scene.json',expanded)
         resolved=render.read(src/'scene.json')
+        render.preflight(resolved)
         stem=tmp/name
         render.ppt_export.export(resolved,stem.with_suffix('.pptx'))
         render.mx_export.export(resolved,stem.with_suffix('.drawio'))
@@ -124,7 +130,7 @@ def build(layout,out,name='figure',force=False,ppt_math=DEFAULT_PPT_MATH):
         render.preview(resolved,stem)
         render.verify(resolved,stem)
         if formula_ids and ppt_math=='office':
-            equations.native(stem.with_suffix('.pptx'),spec)
+            equations.native(stem.with_suffix('.pptx'),ppt_fit.project(spec))
         report=inspect(stem,resolved,formula_ids,ppt_math)
         report['transcribed_labels']=[n['id'] for n in spec['nodes'] if n.get('text')]
         report.pop('text_labels',None)
@@ -163,6 +169,8 @@ def main():
         if key=='compare':
             p.add_argument('preview',type=Path)
         if key=='build':
+            import ppt_fit
+            ppt_fit.add_args(p)
             p.add_argument('--name',default='figure')
             p.add_argument('--ppt-math',choices=['group','office'],default=DEFAULT_PPT_MATH,
                            help='Editable text and line groups for WPS and PowerPoint (default), or opt in to native Office Math')
@@ -172,7 +180,7 @@ def main():
     if args.action=='scan':
         scan(args.input,args.out,page=args.page,clip=args.clip,dpi=args.dpi)
     if args.action=='build':
-        build(args.input,args.out,args.name,args.force,args.ppt_math)
+        build(args.input,args.out,args.name,args.force,args.ppt_math,page=args)
     if args.action=='compare':
         print(json.dumps(compare(args.input,args.preview,args.out),indent=2))
 

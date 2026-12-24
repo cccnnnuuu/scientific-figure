@@ -2,15 +2,15 @@
 
 用 Codex 把研究方法、模型代码和结果数据画成技术路线图、模型架构图和专题地图。可在 **PowerPoint、WPS 演示、draw.io 和 SVG 编辑器**中继续修改，并保留矢量 PDF、PNG 预览和重绘源码。
 
-[**科研图件选型图谱**](scientific-figure/科研绘图案例.html) · [自建图库](#导入自己的论文) · [绘图案例](#绘图案例) · [安装技能](#在自己的项目安装) · [用合成数据试绘](#用合成数据试绘) · [复现论文图件](#把论文图件转为可编辑对象)
+[**科研图件选型图谱**](scientific-figure/科研绘图案例.html) · [自建图库](#导入自己的论文) · [绘图案例](#绘图案例) · [安装技能](#在自己的项目安装) · [用合成数据试绘](#用合成数据试绘) · [PPT 原生图表](scientific-figure/references/native_charts.md) · [复现论文图件](#把论文图件转为可编辑对象)
 
 ## 科研图件选型图谱
 
-**下载后双击 [scientific-figure/科研绘图案例.html](scientific-figure/科研绘图案例.html)，即可离线浏览 340 幅论文整图预览。** 无需 Python、论文 PDF 或额外的图片文件夹。在 GitHub 上请先下载并解压仓库，或用 Git 克隆到本地，再用浏览器打开这个约 76.4 MiB 的文件。
+**下载后双击 [scientific-figure/科研绘图案例.html](scientific-figure/科研绘图案例.html)，即可离线浏览 1137 幅论文整图预览。** 无需 Python、论文 PDF 或额外的图片文件夹。在 GitHub 上请先下载并解压仓库，或用 Git 克隆到本地，再用浏览器打开这个约 94.0 MiB 的文件。
 
 图谱包含 204 幅通用绘图案例、136 幅模型架构案例和 36 条局部笔记。试搜 `07-086` 查看模型架构，或搜 `05-25` 查看地图与分布图的组合。选 1–3 幅图，可以比较版式、提取配色并生成绘图提示词。
 
-单文件内嵌 WebP 预览，最长边不超过 1800 像素。[来源与使用范围](SOURCES.md)记录了论文来源和预览图的使用注意事项。原始分辨率 PNG、PDF 和个人图库单独保存在本机。[如何关联已有的原始 PNG](scientific-figure/references/paper_library.md)
+单文件内嵌 WebP 预览，最长边不超过 1350 像素。[来源与使用范围](SOURCES.md)记录了论文来源和预览图的使用注意事项。原始分辨率 PNG、PDF 和个人图库单独保存在本机。[如何关联已有的原始 PNG](scientific-figure/references/paper_library.md)
 
 [![科研图件选型图谱分享版，支持按类型、版式、期刊和案例编号筛选](examples/atlas.png)](scientific-figure/科研绘图案例.html)
 
@@ -25,7 +25,7 @@ python -m pip install -r requirements.txt
 python scientific-figure/scripts/paper_library.py serve
 ```
 
-点“导入论文 PDF”，拖入多份论文。程序按图注和版面提取候选整图，保留图号、页码、图注和裁切范围，识别图类、估计行列并采样配色。点“我的图库”可查找新图、比较版式、确认或修正分类。个人图和 340 幅内置案例可以一起选取。结果保存在用户主目录的 `scientific-figure-library`，下次可直接打开里面的 HTML。
+点“导入论文 PDF”，拖入多份论文。程序按图注和版面提取候选整图，保留图号、页码、图注和裁切范围，识别图类、估计行列并采样配色。点“我的图库”可查找新图、比较版式、确认或修正分类。个人图和 1137 幅内置案例可以一起选取。结果保存在用户主目录的 `scientific-figure-library`，下次可直接打开里面的 HTML。
 
 也可以直接向 Codex 提供 PDF 文件夹。
 
@@ -59,7 +59,7 @@ python scientific-figure/scripts/paper_library.py serve
 
 ## 从选图到绘图
 
-1. 搜索编号或关键词，例如 `07-086`、`多源融合`、`01-25`。340 条整图索引包括 204 条通用案例和 136 条模型架构案例，覆盖 14 种版式。36 条局部笔记归入相应整图，搜 `03-05` 会找到 `04-01` 整图里的三维窗口笔记。
+1. 搜索编号或关键词，例如 `07-086`、`多源融合`、`01-25`。1137 条整图索引包括 1001 条通用案例和 136 条模型架构案例，覆盖 14 种版式。从“案例范围”选择“本次新增 (797)”可单独浏览补录图件。36 条局部笔记归入相应整图，搜 `03-05` 会找到 `04-01` 整图里的三维窗口笔记。
 2. 点开整图，查看画法、刊源、图号和采样色。点击“放大预览”查看细节，需要核对标注时通过来源链接查看论文。页脚另有架构组件工具。
 3. 选 1–3 幅对照，分别指定构图、数据表达、配色、模块接口等参考重点。需要投稿时，选择 JoH、JoH:RS、ESSD、RS 或 HESS。复制生成的提示词，在 Codex 里补充自己的研究问题与材料。
 4. 用实际数据和模型确认图中内容，逐项核对数字、箭头、单位和可编辑范围。期刊预检结果只覆盖可测项目，规范更新和科学内容仍需人工复核。
@@ -82,6 +82,14 @@ export FLOW_FONT="path/to/regular.ttf"
 export FLOW_FONT_BOLD="path/to/bold.ttf"
 ```
 
+安装依赖后，可以用[中英文混排示例](examples/mixed_text.json)先测两种字重、中文和 ≥、≤、°、²。以下命令只做预检，遇到越界或字体问题会返回非零状态码。
+
+```sh
+python scientific-figure/scripts/render.py examples/mixed_text.json --check-only --strict
+```
+
+普通导出默认提示文字越界并保留原布局，正式出图可加 `--strict`。使用 TTC 字体集合时支持分别指定 `FLOW_FONT_INDEX` 和 `FLOW_FONT_BOLD_INDEX`。遇到 CFF 轮廓或缺少字形，见[字体配置与排查](scientific-figure/references/flow.md)。
+
 在下载的仓库根目录运行以下命令。最后一行的路径请换成已有的项目目录。
 
 ```powershell
@@ -97,6 +105,28 @@ python install.py --project "../my-research-project"
 > 请使用 $scientific-figure，参考 01-25 的分区构图，根据我的方法描述和结果表绘制技术路线。用相同单位和色标比较降尺度前后的栅格，按 HESS 的正文图件配置预检。
 
 Codex 负责理解研究材料、确定构图和生成脚本。渲染器读取布局 JSON。绘制真实地图或重跑模型还需相应的数据处理和模型环境。
+
+## 在 PPT 里改数据
+
+时间序列、XY 散点、按频数着色的散点和分组柱形图可用 PowerPoint 或 WPS 演示的“编辑数据”修改。每个图表内嵌独立工作簿，现有数据范围内的改动会更新当前图表。发送 PPTX 时，收件人也能看见表中的数值。其他格式和外部 CSV 独立保存。
+
+从仓库根目录试绘 [合成数据案例](scientific-figure/assets/native_charts.json)，在第一幅图中把 `Data!B7` 改为 5，按回车并等待曲线和高亮点更新。
+
+```powershell
+python scientific-figure/scripts/render.py scientific-figure/assets/native_charts.json --strict --out out-native
+```
+
+要粘进已有文稿，在命令末尾加 `--pptx-like "组会汇报.pptx"`。脚本只提取目标页尺寸，按比例预先调整图形、线宽和字号。粘贴时选“保留源格式”，保持原尺寸。详见 [原生图表、工作簿字段与缩放](scientific-figure/references/native_charts.md)。
+
+## 自动绘制模型架构图
+
+按实际前向顺序记录分支、张量维度和输出。Python 负责校验维度、选择表示方式、比较三类构图并检查字体、交叠和箭头。可以在仓库根目录直接运行双分支教学示例。
+
+```powershell
+python scientific-figure/scripts/draw_architecture.py examples/model_spec.json --preview-all --journal JoH --out out-architecture
+```
+
+打开 `out-architecture/architecture.png` 查看选中方案，其他候选在 `source/candidates/`。同目录保留可编辑 PPTX、draw.io、SVG、矢量 PDF 及视觉检查结果。未提供张量时图中会标明示意。参见 [自动布局与适用范围](scientific-figure/references/layout_rules.md)、[模型描述](scientific-figure/references/model_spec.md) 和 [检查已有布局](scientific-figure/references/visual_quality.md)。
 
 ## 地理空间科研绘图
 
@@ -143,7 +173,7 @@ PNG 使用 pdftoppm 或 PyMuPDF 生成。字体环境变量影响测量与 PDF �
 ## 案例来源与本地原图
 
 - 3 幅合成示例由 [空间与时间图脚本](examples/draw_whole.py) 和 [融合架构布局](examples/fusion.json) 生成。图中数值用于演示，不代表真实研究结果。
-- 340 条整图记录均提供 DOI、arXiv 或会议论文入口，所指版本的页码可能有差异。按文件名统计的 135 份来源不等于 135 篇独立论文。不同版本和跨类别收录可能指向同一论文或同一插图。
+- 1137 条整图记录均提供 DOI、arXiv 或会议论文入口，所指版本的页码可能有差异。按文件名统计的 137 份来源可能包含同一论文的不同版本。不同版本和跨类别收录可能指向同一论文或同一插图。
 - 需要精读细节时，可用 `--library` 指向按索引整理的原始 PNG 目录。程序按路径和 SHA-256 校验。缺少对应原始 PNG 时，自建图库自动使用随附预览。个人 PDF 和导入图件保存在本机。
 - 在浏览器中选图后，将生成的提示词粘贴给 Codex。精确复现时请附原图或本地路径。引用前核对原文，不根据采样色或图像外观推断实验数据、绘图软件或模型行为。
 - 项目沿用 research-flowchart 的布局与渲染工作。资料来源和发布范围见 [来源说明](SOURCES.md)。

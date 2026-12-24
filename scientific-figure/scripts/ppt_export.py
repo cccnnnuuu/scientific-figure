@@ -68,18 +68,28 @@ def put_text(s,n,default):
 def export(spec,path,*,variants=()):
     """Keep the master and any distinct journal layouts in one editable deck."""
     prs=Presentation()
-    prs.slide_width,prs.slide_height=px(spec["width"]),px(spec["height"])
+    from ppt_fit import transform
+    w,h,*_ = transform(spec)
+    prs.slide_width,prs.slide_height=px(w),px(h)
     prs.core_properties.title=spec["name"]
     prs.core_properties.author=""
     _add_slide(prs,spec,spec["name"])
     for title,layout in variants:
         if (layout['width'],layout['height'])!=(spec['width'],spec['height']):
             raise ValueError('All slides must use the master canvas size')
+        if transform(layout)[:2] != (w,h):
+            raise ValueError("All variants must use the same PPTX page size")
         _add_slide(prs,layout,title)
     prs.save(str(path))
 
 
 def _add_slide(prs,spec,title):
+    from ppt_fit import project, transform
+    _,_,scale,ox,oy=transform(spec)
+    spec=project(spec)
+    # A native chart occupies its vector group's place in the z-order.
+    # Never leave a second, stale set of axes or marks behind the chart.
+    hidden={m for n in spec["nodes"] if "chart" in n for m in n.get("members",())}
     sl=prs.slides.add_slide(prs.slide_layouts[6])
     sl.background.fill.solid()
     sl.background.fill.fore_color.rgb=rgb("#FFFFFF")
@@ -88,9 +98,17 @@ def _add_slide(prs,spec,title):
     kinds={"rect":Shape.RECTANGLE,"round":Shape.ROUNDED_RECTANGLE,
            "ellipse":Shape.OVAL,"diamond":Shape.DIAMOND}
     for n in spec["nodes"]:
+        if n["id"] in hidden: continue
         kind=n["kind"]
         geom=[px(n[k]) for k in ("x","y","w","h")]
-        if kind=="path":
+        if "chart" in n:
+            from ppt_charts import add_chart
+            c=n["chart"]
+            if "box" in c:
+                x,y,w,h=c["box"]
+                geom=list(map(px,(ox+scale*x,oy+scale*y,scale*w,scale*h)))
+            s=add_chart(sl,c,geom,scale,spec.get("font","Microsoft YaHei"))
+        elif kind=="path":
             s=ppt_path(sl,n)
         elif kind=="image":
             s=sl.shapes.add_picture(str(n["path"]),*geom)
@@ -113,7 +131,7 @@ def _add_slide(prs,spec,title):
             s.rotation=float(n["rotation"])
         obj[s.name]=s
     for n in spec["nodes"]:
-        if not n.get("members"): continue
+        if not n.get("members") or "chart" in n: continue
         shell=obj[n["id"]]
         items=[obj[m] for m in n["members"]]
         group=sl.shapes.add_group_shape(items)

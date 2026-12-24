@@ -1,0 +1,30 @@
+{
+  "branches": {
+    "description": "Parallel feature paths with a proportional fusion bar and a regression head",
+    "references": [
+      "07-128",
+      "07-129"
+    ],
+    "minimum_branches": 2
+  },
+  "backbone": {
+    "description": "Top-down model with an expanded encoder, ordered inputs and a shared readout",
+    "references": [
+      "07-086",
+      "07-087"
+    ],
+    "minimum_branches": 1
+  },
+  "bands": {
+    "description": "Observed sources, preprocessing, network, evaluation",
+    "references": [
+      "04-03"
+    ],
+    "minimum_branches": 1,
+    "requires": [
+      "data",
+      "preprocess",
+      "evaluation"
+    ]
+  }
+}

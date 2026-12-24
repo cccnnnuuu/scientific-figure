@@ -7,6 +7,12 @@ import math
 import os
 import re
 from PIL import ImageFont
+if "." in (__package__ or ""):
+    from ..vector_export import _font_source
+    from ..font_probe import check_sfnt
+else:
+    from vector_export import _font_source
+    from font_probe import check_sfnt
 
 INK = "#172E46"
 WIRE = "#324F66"
@@ -33,16 +39,19 @@ def dark(c, amount=.32):
 
 
 @lru_cache(maxsize=24)
+def _load_face(path, index):
+    check_sfnt(path, index)
+    return ImageFont.truetype(path, 100, index=index)
+
+
 def _face(name, bold):
-    win = Path(os.environ.get("WINDIR","C:/Windows")) / "Fonts"
-    files = {"Microsoft YaHei": ["msyh.ttc","msyhbd.ttc"],
-             "Arial": ["arial.ttf","arialbd.ttf"],
-             "Times New Roman": ["times.ttf","timesbd.ttf"]}
-    for f in (os.environ.get("FLOW_FONT_BOLD" if bold else "FLOW_FONT"),
-              win / files[name][int(bold)], os.environ.get("FLOW_FONT")):
-        if f and Path(f).is_file():
-            return ImageFont.truetype(str(f), 100)
-    return None
+    try:
+        source = _font_source(name, bold)
+    except FileNotFoundError:
+        if os.environ.get("FLOW_FONT") or (bold and os.environ.get("FLOW_FONT_BOLD")):
+            raise
+        return None
+    return _load_face(*source)
 
 
 class Canvas:

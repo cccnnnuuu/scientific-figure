@@ -12,7 +12,7 @@ from build_atlas import HOME, render_atlas, catalog, local_file
 DEFAULT_ROOT = Path.home() / 'scientific-figure-library'
 FILENAME = 'library.json'
 ATLAS = '科研图件选型图谱.html'
-PORTABLE = '科研图件选型图谱_340整图版'
+PORTABLE = '科研图件选型图谱_1137整图版'
 FORMAT = 'scientific-figure/local-v1'
 ID = re.compile(r'U[0-9A-F]{8,16}-[0-9]+-[0-9]+')
 CATEGORIES = ('待核对', '地理栅格', '时间序列与热图', '滑动窗口', '网络结构',
@@ -36,7 +36,7 @@ def find_library(custom=None, data=None, root=None):
             return saved.resolve()
     parents=[root,root.parent] if root else []
     for base in dict.fromkeys([*parents,Path.cwd(),*Path.cwd().parents,*HOME.parents]):
-        for name in ('科研绘图论文案例', PORTABLE):
+        for name in ('科研绘图论文案例', PORTABLE, '科研图件选型图谱_340整图版'):
             if (base/name).is_dir():
                 return (base/name).resolve()
     return None

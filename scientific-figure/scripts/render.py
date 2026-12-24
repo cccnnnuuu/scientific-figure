@@ -11,6 +11,7 @@ from zipfile import ZipFile
 from xml.etree import ElementTree as ET
 from PIL import Image
 import ppt_export, mx_export, vector_export
+from text_preflight import normalize, preflight
 
 THEMES=Path(__file__).resolve().parent.parent/"assets"/"themes.json"
 EXTS=["pptx","drawio","svg","pdf","png"]
@@ -27,6 +28,9 @@ def read(path,theme=None):
     d=json.loads(path.read_text(encoding="utf-8-sig"))
     w,h=d["width"],d["height"]
     check(all(96<=v<=5376 for v in (w,h)), "PowerPoint page must be 96 to 5376 pixels per side")
+    if any("chart" in n or n["kind"]=="chart" for n in d["nodes"]):
+        from chart_vector import expand
+        expand(d)
     chosen=theme or d.get("theme","lake")
     palette=json.loads(THEMES.read_text(encoding="utf-8"))[chosen]
     palette.update(d.get("palette",{}))
@@ -46,6 +50,8 @@ def read(path,theme=None):
             if v.startswith("@"): n[k]=v=palette[v[1:]]
             check(v=="none" or re.fullmatch(r"#[a-fA-F0-9]{6}",v),"Invalid color on "+key)
     for n in d["nodes"]:
+        if n.get("text"):
+            n["text"]=normalize(n["text"])
         x,y,b,c=(n[k] for k in ("x","y","w","h"))
         check(b>0 and c>0 and x>=0 and y>=0 and x+b<=w+.01 and y+c<=h+.01,
               "Node outside canvas: "+n["id"])
@@ -82,14 +88,36 @@ def read(path,theme=None):
         e["points"]=points
     return d
 
+def architecture_check(d,folder,width_mm=None,min_pt=None):
+    """Keep visual findings separate from journal checks and ordinary flowcharts."""
+    if not d.get('architecture'):
+        return None
+    from visual_audit import analyze, write_report
+    result=analyze(d,width_mm=width_mm,min_pt=min_pt)
+    write_report(result,folder)
+    if result['status']=='fail':
+        raise ValueError('Inconsistent model connections. See '+str(folder/'visual_audit.md'))
+    if result['status']=='review':
+        print('Visual review:',folder/'visual_audit.md')
+    return result['status']
+
+
 def verify(d,stem,*,deck=None,slide=1):
     with ZipFile(deck or stem.with_suffix(".pptx")) as z:
         check(z.testzip() is None,"Corrupt presentation")
         s=ET.fromstring(z.read(f"ppt/slides/slide{slide}.xml"))
         ids={k.get("name"):k.get("id") for k in s.iter() if k.tag.endswith("}cNvPr")}
         check(len(ids)==len(set(ids.values())),"Duplicate shape ID")
+        from ppt_fit import audit_page
+        size=ET.fromstring(z.read("ppt/presentation.xml")).find("{*}sldSz")
+        audit_page(d,[int(size.get(k)) for k in ("cx","cy")],s)
+        hidden={m for n in d["nodes"] if "chart" in n for m in n["members"]}
         for node in d["nodes"]:
-            check(node["id"] in ids,"Missing PPT shape")
+            key=node["id"]
+            check((key in ids)==(key not in hidden),"Missing or duplicated PPT shape: "+key)
+        if any("chart" in n for n in d["nodes"]):
+            from chart_audit import audit_charts
+            audit_charts(z,d,s,slide)
         con={c.find(".//{*}cNvPr").get("name"):c for c in s.findall(".//{*}cxnSp")}
         check(len(con)==sum(len(e["points"])-1 for e in d["edges"]),"Connector count")
         for e in d["edges"]:
@@ -129,14 +157,30 @@ def preview(d,stem,probe=None):
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument("input",type=Path)
-    ap.add_argument("--out",required=True,type=Path,help="Output directory")
+    ap.add_argument("--out",type=Path,help="Output directory (required unless --check-only)")
+    ap.add_argument("--check-only",action="store_true",help="Check layout, fonts and text without writing files")
+    ap.add_argument("--strict",action="store_true",help="Stop before export on text overflow")
     ap.add_argument("--theme",choices=list(json.loads(THEMES.read_text(encoding="utf-8"))))
     ap.add_argument("--force",action="store_true",help="Replace only previously generated flow.* exports")
+    import ppt_fit
+    ppt_fit.add_args(ap)
     a=ap.parse_args()
+    if not a.out and not a.check_only:
+        ap.error("Specify an output directory with --out")
     d=read(a.input.resolve(),a.theme)
+    try:
+        ppt_fit.cli_page(d,a)
+        ppt_fit.project(d)
+        warnings=preflight(d,strict=a.strict)
+    except ValueError as exc:
+        ap.error(str(exc))
+    if a.check_only:
+        print("Text preflight:", "review required" if warnings else "passed")
+        return
     a.out.mkdir(exist_ok=True,parents=True)
     if not a.force and any((a.out/("flow."+x)).exists() for x in EXTS):
         ap.error("Use a new output folder to preserve existing edits, or specify --force")
+    architecture_check(d,a.out)
     with tempfile.TemporaryDirectory(dir=a.out) as t:
         stem=Path(t)/"flow"
         ppt_export.export(d,stem.with_suffix(".pptx"))
@@ -148,5 +192,7 @@ def main():
         for ext in EXTS:
             shutil.copyfile(stem.with_suffix("."+ext), a.out/("flow."+ext))
     print(d["name"],len(d["nodes"]),"objects,",len(d["edges"]),"connections ->",a.out.resolve())
+    if warnings:
+        print("Text preflight: review required")
 
 if __name__=="__main__": main()

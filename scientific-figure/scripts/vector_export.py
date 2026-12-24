@@ -2,13 +2,15 @@
 
 Only image nodes are raster images. PDF text uses subset-embedded TrueType
 fonts. On systems without the Windows fonts set FLOW_FONT and FLOW_FONT_BOLD
-to paths of fonts covering the characters used in the diagram.
+to paths of fonts covering the characters used in the diagram. Their optional
+zero-based TTC indices are FLOW_FONT_INDEX and FLOW_FONT_BOLD_INDEX.
 """
 from __future__ import annotations
 
 import base64
 import math
 import os
+import struct
 import xml.etree.ElementTree as ET
 from functools import lru_cache
 from hashlib import sha256
@@ -20,8 +22,13 @@ from PIL import Image
 from reportlab.lib.colors import HexColor
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase import pdfmetrics
-from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.pdfbase.ttfonts import TTFont, TTFError
 from reportlab.pdfgen.canvas import Canvas
+
+if __package__:
+    from .font_probe import check_sfnt, env_index
+else:
+    from font_probe import check_sfnt, env_index
 
 
 DEFAULT_FONT = "Microsoft YaHei"
@@ -44,26 +51,53 @@ def _points(points):
 
 
 @lru_cache(maxsize=32)
-def _register(filename):
-    key = "Flow_" + sha256(filename.encode("utf-8")).hexdigest()[:16]
-    face = TTFont(key, filename, subfontIndex=0)
-    pdfmetrics.registerFont(face)
+def _register(filename, index=0):
+    filename = str(filename)
+    check_sfnt(filename, index)
+    identity = filename if index == 0 else f"{filename}#{index}"
+    key = "Flow_" + sha256(identity.encode("utf-8")).hexdigest()[:16]
+    try:
+        face = TTFont(key, filename, subfontIndex=index)
+        pdfmetrics.registerFont(face)
+    except (TTFError, ValueError, IndexError, KeyError, struct.error) as exc:
+        raise ValueError(f"ReportLab 无法加载字体 {filename}（字库索引 {index}）。"
+                         f"请检查文件和 TrueType 字形表。{exc}") from exc
+    face.flow_index = index
+    face.flow_filename = filename
+    face.flow_source = f"{filename}（字库索引 {index}）"
     return face
 
 
-def _font(family, bold, italic=False):
+def _configured(variable):
+    path = Path(os.environ[variable]).expanduser().resolve()
+    index = env_index(variable)
+    if not path.is_file():
+        raise FileNotFoundError(f"{variable} 指定的字体不存在或不是文件 {path}（字库索引 {index}）。"
+                                f"请修正 {variable} 或取消该变量。")
+    return str(path), index
+
+
+def _font_source(family, bold, italic=False):
+    """Return the actual file and zero-based face index for measurement and export."""
+    variable = "FLOW_FONT_BOLD" if bold else "FLOW_FONT"
+    if os.environ.get(variable):
+        return _configured(variable)
     win = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"
     filename = WINDOWS_FONTS.get(family.casefold(), WINDOWS_FONTS["microsoft yahei"])[int(bold)]
     if italic:
         stem={"arial":"arial","times new roman":"times"}.get(family.casefold())
         if stem and (win/(stem+("bi" if bold else "i")+".ttf")).is_file():
             filename=stem+("bi" if bold else "i")+".ttf"
-    candidates = [os.environ.get("FLOW_FONT_BOLD" if bold else "FLOW_FONT"),
-                  win / filename, os.environ.get("FLOW_FONT")]
-    for path in candidates:
-        if path and Path(path).is_file():
-            return _register(str(Path(path).resolve()))
-    raise FileNotFoundError(f"Missing font for {family}. Set FLOW_FONT and FLOW_FONT_BOLD to TrueType files.")
+    if (win / filename).is_file():
+        return str((win / filename).resolve()), 0
+    if bold and os.environ.get("FLOW_FONT"):
+        return _configured("FLOW_FONT")
+    raise FileNotFoundError(f"Missing font for {family}. 请设置 FLOW_FONT 和 FLOW_FONT_BOLD，"
+                            "分别指定覆盖所用字符的常规和粗体 TrueType 字体。")
+
+
+def _font(family, bold, italic=False):
+    return _register(*_font_source(family, bold, italic))
 
 
 def _runs(line, family, bold, size, italic=False):
@@ -71,10 +105,21 @@ def _runs(line, family, bold, size, italic=False):
     face = _font(family, bold, italic)
     for present, chars in groupby(line, lambda ch: ord(ch) in face.face.charWidths):
         text = "".join(chars)
-        font = face if present else _font(DEFAULT_FONT, bold)
+        font = face
+        if not present and family.casefold() not in ("microsoft yahei", "微软雅黑"):
+            try:
+                font = _font(DEFAULT_FONT, bold)
+            except FileNotFoundError:
+                # No system CJK fallback. Report the original face's missing characters.
+                pass
         missing = {c for c in text if ord(c) not in font.face.charWidths}
         if missing:
-            raise ValueError(f"Missing font glyphs {sorted(missing)}. Select a suitable FLOW_FONT.")
+            sources = face.flow_source
+            if font is not face:
+                sources += " 和 " + font.flow_source
+            glyphs = ", ".join(f"{ch!r} U+{ord(ch):04X}" for ch in sorted(missing))
+            raise ValueError(f"字体 {sources} 缺少字形 {glyphs}。请为 FLOW_FONT 和 FLOW_FONT_BOLD "
+                             "选择包含这些字符的 TrueType 字体或调整对应字库索引。")
         yield font.fontName, text, pdfmetrics.stringWidth(text, font.fontName, size)
 
 
@@ -97,7 +142,8 @@ class _Diagram:
         ET.SubElement(self.root, "rect", width="100%", height="100%", fill="#FFFFFF")
         # An embedded TrueType initial font avoids a redundant unembedded
         # Helvetica resource in ReportLab's default PDF page preamble.
-        initial = next((_font(n.get("font") or self.family, bool(n.get("bold"))).fontName
+        initial = next((_font(n.get("font") or self.family, bool(n.get("bold")),
+                               n.get("italic",False)).fontName
                         for n in spec["nodes"] if n.get("text")), None)
         self.pdf = p = Canvas(str(pdf_path), pagesize=(w * scale, h * scale),
                               pageCompression=1, invariant=1, initialFontName=initial)

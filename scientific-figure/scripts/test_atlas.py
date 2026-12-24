@@ -26,7 +26,9 @@ class TestAtlas(unittest.TestCase):
         self.assertTrue(all(c['links'] and all(v.startswith('https://') for v in c['links'].values()) for c in rows))
         atlas.verify_package(rows)
         blocks=atlas.preview_blocks(rows,atlas.DEFAULT)
-        self.assertEqual(len(blocks),340)
+        self.assertEqual(len(blocks),1137)
+        self.assertEqual(sum(r.get('batch')=='英文文献补录' for r in rows),797)
+        self.assertEqual(sum(len(r['details']) for r in rows),36)
         for block in blocks.values():
             raw=atlas.base64.b64decode(bytes(block).split(b'">',1)[1].split(b'<',1)[0],validate=True)
             self.assertEqual((raw[:4],raw[8:12]),(b'RIFF',b'WEBP'))
@@ -36,7 +38,7 @@ class TestAtlas(unittest.TestCase):
         with TemporaryDirectory() as folder:
             broken=Path(folder)/atlas.DEFAULT.name
             broken.write_bytes(atlas.PREVIEW+b'incomplete'+atlas.CATALOG)
-            with self.assertRaisesRegex(ValueError,'340-image'):
+            with self.assertRaisesRegex(ValueError,'WebP preview block'):
                 atlas.preview_blocks(atlas.catalog(),broken)
 
     def test_mixed_personal_atlas_preserves_verified_originals(self):

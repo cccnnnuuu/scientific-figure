@@ -1,0 +1,31 @@
+{
+  "input_by_role": {
+    "series": "series",
+    "soil": "matrix",
+    "matrix": "matrix",
+    "static": "vector",
+    "tokens": "tokens"
+  },
+  "by_operation": {
+    "linear": "vector",
+    "encoder": "repeat_block",
+    "norm": "operator",
+    "select": "vector",
+    "conv1d": "conv_stack",
+    "flatten": "vector",
+    "mlp": "mlp",
+    "concat": "fusion",
+    "output": "vector",
+    "activation": "operator",
+    "dropout": "operator"
+  },
+  "by_matrix_output": {
+    "linear": "tokens",
+    "select": "matrix",
+    "concat": "matrix",
+    "output": "matrix"
+  },
+  "scalar_output": "scalar",
+  "structural": ["repeat_block", "operator", "mlp", "scalar"],
+  "encoder_detail": "attention_map"
+}
