@@ -33,7 +33,7 @@
 | 双分支特征融合 | [fusion.json](examples/fusion.json) 与 [render.py](scientific-figure/scripts/render.py) | 模型示例，未使用实测权重 |
 | 架构组件一览 | [architecture_gallery.py](scientific-figure/scripts/architecture_gallery.py) | 可选绘制工具，独立于论文索引 |
 | 复现实例 | [reproduction_demo.py](examples/reproduction_demo.py) | 以合成原图检验文字、公式、线条和可编辑输出 |
-| atlas.png | [分享版图谱](scientific-figure/科研绘图案例.html) | 模型评价分类截图，含论文整图预览 |
+| atlas.png | [科研绘图案例](scientific-figure/科研绘图案例.html) | 本地图谱的“全部整图”页面截图，显示已关联的 1137 幅论文整图 |
 
 修改前两项示例后，用 [build_atlas.py](scientific-figure/scripts/build_atlas.py) 更新图谱。如需更新截图，请用未载入本地论文或个人数据的分享版。
 
